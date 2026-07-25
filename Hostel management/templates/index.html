@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hostel Management System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <div class="logo">
+                <h2>🏨 HostelMS</h2>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#statistics">Statistics</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <a href="/login" class="login-btn">Login</a>
+
+        </nav>
+
+    </header>
+
+    <!-- ================= HERO SECTION ================= -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>Smart Hostel Management System</h1>
+
+            <p>
+
+                A complete digital solution for managing students,
+                rooms, wardens, complaints, maintenance and hostel
+                security.
+
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="/login" class="btn-primary">
+                    Login
+                </a>
+
+                <a href="#features" class="btn-secondary">
+                    Learn More
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+
+    <section class="about" id="about">
+
+        <h2>About Our System</h2>
+
+        <p>
+
+            Our Hostel Management System helps universities and colleges
+            manage hostels digitally. Students, wardens and administrators
+            can access important information securely from one platform.
+
+        </p>
+
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+
+    <section class="features" id="features">
+
+        <h2>Our Features</h2>
+
+        <div class="feature-container">
+
+            <div class="card">
+                <h3>🏢 Room Allocation</h3>
+                <p>Automatic room allocation and availability tracking.</p>
+            </div>
+
+            <div class="card">
+                <h3>👨‍🎓 Student Management</h3>
+                <p>Complete student records with secure database storage.</p>
+            </div>
+
+            <div class="card">
+                <h3>👮 Warden Panel</h3>
+                <p>Manage students, rooms and hostel activities.</p>
+            </div>
+
+            <div class="card">
+                <h3>📝 Leave Management</h3>
+                <p>Apply and approve leave requests digitally.</p>
+            </div>
+
+            <div class="card">
+                <h3>📢 Complaint System</h3>
+                <p>Students can submit complaints online.</p>
+            </div>
+
+            <div class="card">
+                <h3>📧 Email Notifications</h3>
+                <p>Automatic updates for important hostel activities.</p>
+            </div>
+
+            <div class="card">
+                <h3>🚨 Emergency SOS</h3>
+                <p>Instant emergency alerts to wardens and admins.</p>
+            </div>
+
+            <div class="card">
+                <h3>🔧 Maintenance</h3>
+                <p>Track maintenance requests and work progress.</p>
+            </div>
+
+            <div class="card">
+                <h3>📦 Lost & Found</h3>
+                <p>Report lost items and manage found belongings.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= STATISTICS ================= -->
+
+    <section class="statistics" id="statistics">
+
+        <h2>Hostel Statistics</h2>
+
+        <div class="stats-container">
+
+            <div class="stat-box">
+                <h3>1000+</h3>
+                <p>Students</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>250+</h3>
+                <p>Rooms</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>50+</h3>
+                <p>Wardens</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>99%</h3>
+                <p>Security</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+
+    <section class="contact" id="contact">
+
+        <h2>Contact Us</h2>
+
+        <p>Email : hostel@nimsuniversity.edu</p>
+
+        <p>Phone : +91 XXXXX XXXXX</p>
+
+        <p>NIMS University Hostel Administration</p>
+
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <p>
+
+            © 2026 Smart Hostel Management System |
+            Developed using Python Flask & SQLite
+
+        </p>
+
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+
+</body>
+
+</html>
