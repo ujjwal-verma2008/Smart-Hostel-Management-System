@@ -333,6 +333,79 @@ def edit_student(id):
         student=student
     )
 
+@app.route("/view_rooms")
+def view_rooms():
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    rooms = Room.query.all()
+
+    return render_template(
+        "view_rooms.html",
+        rooms=rooms
+    )
+
+@app.route("/delete_room/<int:id>")
+def delete_room(id):
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    room = Room.query.get_or_404(id)
+
+    db.session.delete(room)
+
+    db.session.commit()
+
+    flash("Room deleted successfully!", "success")
+
+    return redirect("/view_rooms")
+
+@app.route("/edit_room/<int:id>", methods=["GET", "POST"])
+def edit_room(id):
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    room = Room.query.get_or_404(id)
+
+    if request.method == "POST":
+
+        room.room_no = request.form["room_no"]
+        room.hostel_type = request.form["hostel_type"]
+        room.hostel_name = request.form["hostel_name"]
+        room.floor = int(request.form["floor"])
+
+        capacity = int(request.form["capacity"])
+        occupied = room.occupied
+
+        available = capacity - occupied
+
+        room.capacity = capacity
+        room.available = available
+
+        # Automatic Status Update
+        if available == 0:
+            room.status = "Full"
+
+        elif request.form["status"] == "Maintenance":
+            room.status = "Maintenance"
+
+        else:
+            room.status = "Available"
+
+        db.session.commit()
+
+        flash("Room updated successfully!", "success")
+
+        return redirect("/view_rooms")
+
+    return render_template(
+        "edit_room.html",
+        room=room
+    )
+
 @app.route("/add_warden")
 def add_warden():
     return "<h1>Add Warden Page</h1>"

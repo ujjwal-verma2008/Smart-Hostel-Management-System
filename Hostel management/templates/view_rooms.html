@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>View Rooms | Smart Hostel Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/view_rooms.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="header">
+
+        <h1>
+            <i class="fa-solid fa-bed"></i>
+            View Rooms
+        </h1>
+
+        <a href="/admin" class="back-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="stats">
+
+        <div class="card">
+
+            <i class="fa-solid fa-building"></i>
+
+            <h2>{{ rooms|length }}</h2>
+
+            <p>Total Rooms</p>
+
+        </div>
+
+        <div class="card">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <h2>Available</h2>
+
+            <p>Ready to Allocate</p>
+
+        </div>
+
+        <div class="card">
+
+            <i class="fa-solid fa-users"></i>
+
+            <h2>Occupied</h2>
+
+            <p>Students Living</p>
+
+        </div>
+
+        <div class="card">
+
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+
+            <h2>Maintenance</h2>
+
+            <p>Unavailable</p>
+
+        </div>
+
+    </div>
+
+    <!-- Search & Filter -->
+
+    <div class="toolbar">
+
+        <input
+            type="text"
+            id="searchRoom"
+            placeholder="🔍 Search Room Number...">
+
+        <select id="hostelFilter">
+
+            <option value="all">
+                All Hostels
+            </option>
+
+            <option value="boys">
+                Boys Hostel
+            </option>
+
+            <option value="girls">
+                Girls Hostel
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- Table -->
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Room No</th>
+
+                    <th>Hostel</th>
+
+                    <th>Floor</th>
+
+                    <th>Capacity</th>
+
+                    <th>Occupied</th>
+
+                    <th>Available</th>
+
+                    <th>Status</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for room in rooms %}
+
+                <tr>
+
+                    <td>{{ room.room_no }}</td>
+
+                    <td>{{ room.hostel_name }}</td>
+
+                    <td>{{ room.floor }}</td>
+
+                    <td>{{ room.capacity }}</td>
+
+                    <td>{{ room.occupied }}</td>
+
+                    <td>{{ room.available }}</td>
+
+                                        <!-- Room Status -->
+
+                    <td>
+
+                        {% if room.status == "Available" %}
+
+                            <span class="status available">
+
+                                🟢 Available
+
+                            </span>
+
+                        {% elif room.status == "Maintenance" %}
+
+                            <span class="status maintenance">
+
+                                🟠 Maintenance
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status full">
+
+                                🔴 Full
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- Actions -->
+
+                    <td>
+
+                        <a href="/edit_room/{{ room.id }}"
+                           class="action-btn edit-btn"
+                           title="Edit Room">
+
+                            <i class="fa-solid fa-pen-to-square"></i>
+
+                        </a>
+
+                        <a href="/delete_room/{{ room.id }}"
+                           class="action-btn delete-btn"
+                           title="Delete Room">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                {% if rooms|length == 0 %}
+
+                <tr>
+
+                    <td colspan="8" class="empty">
+
+                        <i class="fa-solid fa-circle-info"></i>
+
+                        No Rooms Available
+
+                    </td>
+
+                </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+        <!-- Footer -->
+
+    <div class="footer">
+
+        <p>
+
+            Smart Hostel Management System © 2026
+
+        </p>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/view_rooms.js') }}"></script>
+
+</body>
+
+</html>
