@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>View Students | Smart Hostel Management System</title>
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/view_students.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ===========================
+            HEADER
+    ============================ -->
+
+    <div class="page-header">
+
+        <div class="header-left">
+
+            <i class="fa-solid fa-user-graduate"></i>
+
+            <div>
+
+                <h1>Student Management</h1>
+
+                <p>View, Search, Edit and Delete Students</p>
+
+            </div>
+
+        </div>
+
+        <div class="header-buttons">
+
+            <a href="/add_student" class="add-btn">
+
+                <i class="fa-solid fa-user-plus"></i>
+
+                Add Student
+
+            </a>
+
+            <a href="/admin" class="dashboard-btn">
+
+                <i class="fa-solid fa-house"></i>
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- ===========================
+            STATISTICS
+    ============================ -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-users"></i>
+
+            <h2>{{ students|length }}</h2>
+
+            <p>Total Students</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-bed"></i>
+
+            <h2>Available</h2>
+
+            <p>Rooms</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-building"></i>
+
+            <h2>Boys</h2>
+
+            <p>Hostel</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-building-user"></i>
+
+            <h2>Girls</h2>
+
+            <p>Hostel</p>
+
+        </div>
+
+    </div>
+
+    <!-- ===========================
+            SEARCH
+    ============================ -->
+
+    <div class="search-card">
+
+        <div class="search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by Name or Student ID">
+
+        </div>
+
+        <select id="hostelFilter">
+
+            <option value="">All Hostels</option>
+
+            <option>Boys Hostel</option>
+
+            <option>Girls Hostel</option>
+
+        </select>
+
+    </div>
+
+    <!-- ===========================
+            TABLE
+    ============================ -->
+
+    <div class="table-card">
+
+        <table id="studentTable">
+
+            <thead>
+
+            <tr>
+
+                <th>Photo</th>
+
+                <th>Student ID</th>
+
+                <th>Name</th>
+
+                <th>Course</th>
+
+                <th>Branch</th>
+
+                <th>Year</th>
+
+                <th>Hostel</th>
+
+                <th>Room</th>
+
+                <th>Action</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for student in students %}
+
+            <tr>
+
+                <td>
+
+                    {% if student.photo %}
+
+                    <img src="{{ url_for('static',
+                    filename='uploads/students/' + student.photo) }}"
+                    class="student-photo">
+
+                    {% else %}
+
+                    <img src="{{ url_for('static',
+                    filename='images/default-user.png') }}"
+                    class="student-photo">
+
+                    {% endif %}
+
+                </td>
+
+                <td>{{ student.student_id }}</td>
+
+                <td>{{ student.name }}</td>
+
+                <td>{{ student.course }}</td>
+
+                <td>{{ student.branch }}</td>
+
+                <td>{{ student.year }}</td>
+
+                <td>{{ student.hostel_name }}</td>
+
+                <td>{{ student.room_no }}</td>
+
+<td>
+
+                   <a href="/student/{{ student.id }}"
+                   class="action-btn view-btn"
+                   title="View Student">
+
+                   <i class="fa-solid fa-eye"></i>
+
+                   </a>
+
+                   <a href="/edit_student/{{ student.id }}"
+                    class="action-btn edit-btn"
+                    title="Edit Student">
+
+                    <i class="fa-solid fa-pen-to-square"></i>
+
+                    </a>
+
+                    <a href="/delete_student/{{ student.id }}"
+                       class="action-btn delete-btn"
+                       title="Delete Student">
+
+                        <i class="fa-solid fa-trash"></i>
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ===========================
+        EMPTY DATA MESSAGE
+=========================== -->
+
+{% if students|length == 0 %}
+
+<div class="empty-data">
+
+    <i class="fa-solid fa-user-slash"></i>
+
+    <h2>No Students Found</h2>
+
+    <p>
+        There are currently no students in the database.
+        Click <strong>Add Student</strong> to register the first student.
+    </p>
+
+    <a href="/add_student" class="add-first-btn">
+
+        <i class="fa-solid fa-user-plus"></i>
+
+        Add First Student
+
+    </a>
+
+</div>
+
+{% endif %}
+
+<!-- ===========================
+        FOOTER
+=========================== -->
+
+<footer class="footer">
+
+    <p>
+
+        © 2026 Smart Hostel Management System
+
+    </p>
+
+</footer>
+
+<!-- ===========================
+        JAVASCRIPT
+=========================== -->
+
+<script src="{{ url_for('static', filename='js/view_students.js') }}"></script>
+
+</body>
+
+</html>

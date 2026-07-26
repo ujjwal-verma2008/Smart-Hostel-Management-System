@@ -1,3 +1,4 @@
+from datetime import datetime
 from database import db
 
 
@@ -19,6 +20,39 @@ class Warden(db.Model):
     hostel_type = db.Column(db.String(20), nullable=False)   # Boys / Girls
 
 
+
+class Room(db.Model):
+    __tablename__ = "rooms"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    room_no = db.Column(db.String(20), unique=True, nullable=False)
+
+    hostel_type = db.Column(db.String(20), nullable=False)
+    hostel_name = db.Column(db.String(50), nullable=False)
+
+    floor = db.Column(db.String(10), nullable=False)
+
+    capacity = db.Column(db.Integer, nullable=False)
+
+    occupied = db.Column(db.Integer, default=0)
+
+    available = db.Column(db.Integer, nullable=False)
+
+    status = db.Column(
+        db.String(20),
+        default="Available"
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    def __repr__(self):
+        return f"<Room {self.room_no}>"
+
+
 class Student(db.Model):
 
     __tablename__ = "students"
@@ -29,7 +63,7 @@ class Student(db.Model):
 
     name = db.Column(db.String(100), nullable=False)
 
-    roll_no = db.Column(db.String(30), unique=True, nullable=False)
+    student_id = db.Column(db.String(30), unique=True, nullable=False)
 
     email = db.Column(db.String(120), unique=True, nullable=False)
 
@@ -43,7 +77,11 @@ class Student(db.Model):
 
     gender = db.Column(db.String(10), nullable=False)
 
-    hostel = db.Column(db.String(20), nullable=False)
+    hostel_type = db.Column(db.String(20), nullable=False)
+
+    hostel_name = db.Column(db.String(50), nullable=False)
+
+    photo = db.Column(db.String(255))
 
     room_no = db.Column(db.String(20))
 
@@ -54,3 +92,8 @@ class Student(db.Model):
     address = db.Column(db.Text)
 
     password = db.Column(db.String(255), nullable=False)
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )

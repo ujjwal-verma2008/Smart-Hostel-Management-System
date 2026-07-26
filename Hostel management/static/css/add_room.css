@@ -1,0 +1,407 @@
+/* Google Font */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
+
+    padding:40px;
+
+}
+
+.container{
+
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+}
+
+.form-card{
+
+    width:100%;
+    max-width:700px;
+
+    background:rgba(255,255,255,.12);
+
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,.2);
+
+    border-radius:25px;
+
+    padding:40px;
+
+    box-shadow:0 20px 45px rgba(0,0,0,.35);
+
+    animation:fadeIn .6s ease;
+
+}
+
+.title{
+
+    text-align:center;
+    margin-bottom:35px;
+
+}
+
+.title i{
+
+    font-size:50px;
+    color:#38bdf8;
+
+    margin-bottom:10px;
+
+}
+
+.title h1{
+
+    color:#fff;
+    font-size:32px;
+
+    margin-bottom:10px;
+
+}
+
+.title p{
+
+    color:#dbeafe;
+    font-size:15px;
+
+}
+
+.input-box{
+
+    margin-bottom:22px;
+
+}
+
+.input-box label{
+
+    display:block;
+
+    color:#fff;
+
+    margin-bottom:8px;
+
+    font-weight:500;
+
+}
+
+.input-box label i{
+
+    color:#38bdf8;
+
+    margin-right:8px;
+
+}
+.input-box input,
+.input-box select{
+
+    width:100%;
+
+    padding:14px 16px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:12px;
+
+    font-size:15px;
+
+    background:rgba(255,255,255,.18);
+
+    color:#fff;
+
+    transition:.3s;
+
+}
+
+.input-box input::placeholder{
+
+    color:#dbeafe;
+
+}
+
+.input-box select option{
+
+    color:#000;
+
+}
+
+.input-box input:focus,
+.input-box select:focus{
+
+    border:2px solid #38bdf8;
+
+    background:rgba(255,255,255,.25);
+
+    box-shadow:0 0 15px rgba(56,189,248,.4);
+
+}
+
+input[readonly]{
+
+    cursor:not-allowed;
+
+    background:rgba(255,255,255,.10);
+
+    color:#cbd5e1;
+
+}
+
+.button-group{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    gap:15px;
+
+    margin-top:30px;
+
+}
+
+.submit-btn,
+.dashboard-btn{
+
+    flex:1;
+
+    text-align:center;
+
+    padding:14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    text-decoration:none;
+
+    transition:.3s;
+
+}
+
+.submit-btn{
+
+    background:#2563eb;
+
+    color:#fff;
+
+}
+
+.submit-btn:hover{
+
+    background:#1d4ed8;
+
+    transform:translateY(-3px);
+
+}
+
+.dashboard-btn{
+
+    background:#334155;
+
+    color:#fff;
+
+}
+
+.dashboard-btn:hover{
+
+    background:#1e293b;
+
+    transform:translateY(-3px);
+
+}
+
+.submit-btn i,
+.dashboard-btn i{
+
+    margin-right:8px;
+
+}
+/* ===========================
+   Animation
+=========================== */
+
+@keyframes fadeIn{
+
+    from{
+
+        opacity:0;
+        transform:translateY(30px);
+
+    }
+
+    to{
+
+        opacity:1;
+        transform:translateY(0);
+
+    }
+
+}
+
+/* ===========================
+   Scrollbar
+=========================== */
+
+::-webkit-scrollbar{
+
+    width:10px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:#0f172a;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#3b82f6;
+    border-radius:10px;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:#2563eb;
+
+}
+
+/* ===========================
+   Responsive Design
+=========================== */
+
+@media(max-width:768px){
+
+    body{
+
+        padding:20px;
+
+    }
+
+    .form-card{
+
+        padding:25px;
+
+    }
+
+    .title h1{
+
+        font-size:26px;
+
+    }
+
+    .button-group{
+
+        flex-direction:column;
+
+    }
+
+    .submit-btn,
+    .dashboard-btn{
+
+        width:100%;
+
+    }
+
+}
+
+@media(max-width:480px){
+
+    .form-card{
+
+        padding:20px;
+
+        border-radius:18px;
+
+    }
+
+    .title i{
+
+        font-size:40px;
+
+    }
+
+    .title h1{
+
+        font-size:22px;
+
+    }
+
+    .title p{
+
+        font-size:13px;
+
+    }
+
+    .input-box input,
+    .input-box select{
+
+        font-size:14px;
+        padding:12px;
+
+    }
+
+    .submit-btn,
+    .dashboard-btn{
+
+        font-size:15px;
+        padding:12px;
+
+    }
+
+}
+.flash{
+
+    padding:15px;
+
+    border-radius:10px;
+
+    margin-bottom:20px;
+
+    text-align:center;
+
+    font-weight:600;
+
+}
+
+.flash.success{
+
+    background:#22c55e;
+
+    color:white;
+
+}
+
+.flash.danger{
+
+    background:#ef4444;
+
+    color:white;
+
+}

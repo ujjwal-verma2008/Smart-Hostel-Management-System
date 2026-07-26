@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Student | Smart Hostel Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/add_student.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="form-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-user-pen"></i>
+
+            <h1>Edit Student</h1>
+
+            <p>Update Student Information</p>
+
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            <!-- Username -->
+
+            <div class="input-box">
+
+                <label>Username</label>
+
+                <input type="text"
+                       name="username"
+                       value="{{ student.username }}"
+                       required>
+
+            </div>
+
+            <!-- Full Name -->
+
+            <div class="input-box">
+
+                <label>Full Name</label>
+
+                <input type="text"
+                       name="name"
+                       value="{{ student.name }}"
+                       required>
+
+            </div>
+
+            <!-- Student ID -->
+
+            <div class="input-box">
+
+                <label>Student ID</label>
+
+                <input type="text"
+                       name="student_id"
+                       value="{{ student.student_id }}"
+                       required>
+
+            </div>
+
+            <!-- Email -->
+
+            <div class="input-box">
+
+                <label>Email</label>
+
+                <input type="email"
+                       name="email"
+                       value="{{ student.email }}"
+                       required>
+
+            </div>
+
+            <!-- Mobile -->
+
+            <div class="input-box">
+
+                <label>Mobile Number</label>
+
+                <input type="text"
+                       name="mobile"
+                       value="{{ student.mobile }}"
+                       required>
+
+            </div>
+
+                        <!-- Course -->
+
+            <div class="input-box">
+
+                <label>Course</label>
+
+                <input type="text"
+                       name="course"
+                       value="{{ student.course }}"
+                       required>
+
+            </div>
+
+            <!-- Branch -->
+
+            <div class="input-box">
+
+                <label>Branch</label>
+
+                <input type="text"
+                       name="branch"
+                       value="{{ student.branch }}"
+                       required>
+
+            </div>
+
+            <!-- Year -->
+
+            <div class="input-box">
+
+                <label>Year</label>
+
+                <input type="text"
+                       name="year"
+                       value="{{ student.year }}"
+                       required>
+
+            </div>
+
+            <!-- Gender -->
+
+            <div class="input-box">
+
+                <label>Gender</label>
+
+                <select name="gender" required>
+
+                    <option value="Male"
+                        {% if student.gender=="Male" %}selected{% endif %}>
+                        Male
+                    </option>
+
+                    <option value="Female"
+                        {% if student.gender=="Female" %}selected{% endif %}>
+                        Female
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Hostel Type -->
+
+            <div class="input-box">
+
+                <label>Hostel Type</label>
+
+                <select name="hostel_type" id="hostelType" required>
+
+                    <option value="boys"
+                        {% if student.hostel_type=="boys" %}selected{% endif %}>
+                        Boys Hostel
+                    </option>
+
+                    <option value="girls"
+                        {% if student.hostel_type=="girls" %}selected{% endif %}>
+                        Girls Hostel
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Hostel Name -->
+
+            <div class="input-box">
+
+                <label>Hostel Name</label>
+
+                <input type="text"
+                       name="hostel_name"
+                       id="hostelName"
+                       value="{{ student.hostel_name }}"
+                       required>
+
+            </div>
+
+            <!-- Room Number -->
+
+            <div class="input-box">
+
+                <label>Room Number</label>
+
+                <input type="text"
+                       name="room_no"
+                       value="{{ student.room_no }}"
+                       required>
+
+            </div>
+
+                        <!-- Parent Name -->
+
+            <div class="input-box">
+
+                <label>Parent Name</label>
+
+                <input type="text"
+                       name="parent_name"
+                       value="{{ student.parent_name }}"
+                       required>
+
+            </div>
+
+            <!-- Parent Mobile -->
+
+            <div class="input-box">
+
+                <label>Parent Mobile</label>
+
+                <input type="text"
+                       name="parent_mobile"
+                       value="{{ student.parent_mobile }}"
+                       required>
+
+            </div>
+
+            <!-- Address -->
+
+            <div class="input-box">
+
+                <label>Address</label>
+
+                <textarea name="address"
+                          rows="4"
+                          required>{{ student.address }}</textarea>
+
+            </div>
+
+            <!-- Password -->
+
+            <div class="input-box">
+
+                <label>New Password</label>
+
+                <input type="password"
+                       name="password"
+                       placeholder="Leave blank to keep current password">
+
+            </div>
+
+            <!-- Current Photo -->
+
+            <div class="input-box">
+
+                <label>Current Photo</label>
+
+                {% if student.photo %}
+
+                <img src="{{ url_for('static',
+                filename='uploads/students/' + student.photo) }}"
+                alt="Student Photo"
+                class="student-preview">
+
+                {% else %}
+
+                <p>No Photo Available</p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Upload New Photo -->
+
+            <div class="input-box">
+
+                <label>Upload New Photo</label>
+
+                <input type="file"
+                       name="photo"
+                       accept="image/*">
+
+            </div>
+
+            <!-- Buttons -->
+
+            <div class="button-group">
+
+                <button type="submit"
+                        class="submit-btn">
+
+                    <i class="fa-solid fa-floppy-disk"></i>
+
+                    Update Student
+
+                </button>
+
+                <a href="/view_students"
+                   class="dashboard-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/add_student.js') }}"></script>
+
+</body>
+
+</html>

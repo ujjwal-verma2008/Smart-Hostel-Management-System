@@ -1,7 +1,10 @@
-from flask import Flask, render_template, request, redirect, session, flash
+from flask import Flask, render_template, request, redirect, session, flash, url_for
+import os
+from flask import flash
+from werkzeug.utils import secure_filename
 from config import Config
 from database import db
-from models import Admin, Warden, Student
+from models import Admin, Student, Warden, Room
 from flask_bcrypt import Bcrypt
 
 app = Flask(__name__)
@@ -12,8 +15,15 @@ bcrypt = Bcrypt(app)
 # Configuration
 app.config.from_object(Config)
 
+
 # Database Initialize
 db.init_app(app)
+
+UPLOAD_FOLDER = "static/uploads/students"
+
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 # ---------------- HOME PAGE ---------------- #
@@ -92,6 +102,299 @@ def warden_dashboard():
     return render_template("warden.html")
 
 
+@app.route("/add_student", methods=["GET", "POST"])
+def add_student():
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    if request.method == "POST":
+
+        username = request.form["username"]
+        name = request.form["fullname"]
+        student_id = request.form["student_id"]
+        email = request.form["email"]
+        mobile = request.form["mobile"]
+
+        gender = request.form["gender"]
+
+        course = request.form["course"]
+        branch = request.form["branch"]
+        year = request.form["year"]
+
+        hostel_type = request.form["hostel_type"]
+        hostel_name = request.form["hostel_name"]
+        room_no = request.form["room_number"]
+
+        parent_name = request.form["parent_name"]
+        parent_mobile = request.form["parent_mobile"]
+
+        address = request.form["address"]
+
+        password = request.form["password"]
+
+        # Duplicate Username
+
+        if Student.query.filter_by(username=username).first():
+
+            flash("Username already exists.", "danger")
+
+            return redirect(url_for("add_student"))
+
+        # Duplicate Student ID
+
+        if Student.query.filter_by(student_id=student_id).first():
+
+            flash("Student ID already exists.", "danger")
+
+            return redirect(url_for("add_student"))
+
+        # Duplicate Email
+
+        if Student.query.filter_by(email=email).first():
+
+            flash("Email already exists.", "danger")
+
+            return redirect(url_for("add_student"))
+
+        # Password Hash
+
+        hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
+
+        # Photo Upload
+
+        filename = ""
+
+        photo = request.files.get("photo")
+
+        if photo and photo.filename != "":
+
+            filename = secure_filename(photo.filename)
+
+            photo.save(
+                os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    filename
+                )
+            )
+
+        student = Student(
+
+            username=username,
+            name=name,
+            student_id=student_id,
+            email=email,
+            mobile=mobile,
+
+            gender=gender,
+
+            course=course,
+            branch=branch,
+            year=year,
+
+            hostel_type=hostel_type,
+            hostel_name=hostel_name,
+            room_no=room_no,
+
+            parent_name=parent_name,
+            parent_mobile=parent_mobile,
+
+            address=address,
+
+            password=hashed_password,
+
+            photo=filename
+
+        )
+
+        db.session.add(student)
+
+        db.session.commit()
+
+        flash("Student Added Successfully!", "success")
+
+        return redirect(url_for("add_student"))
+
+    return render_template("add_student.html")
+
+
+@app.route("/view_students")
+def view_students():
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    students = Student.query.order_by(Student.created_at.desc()).all()
+
+    return render_template(
+        "view_students.html",
+        students=students
+    )
+
+@app.route("/delete_student/<int:id>")
+def delete_student(id):
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    student = Student.query.get_or_404(id)
+
+    # Delete photo from uploads folder
+    if student.photo:
+
+        photo_path = os.path.join(
+            app.config["UPLOAD_FOLDER"],
+            student.photo
+        )
+
+        if os.path.exists(photo_path):
+            os.remove(photo_path)
+
+    # Delete student from database
+    db.session.delete(student)
+    db.session.commit()
+
+    flash("Student deleted successfully!", "success")
+
+    return redirect("/view_students")
+
+@app.route("/edit_student/<int:id>", methods=["GET", "POST"])
+def edit_student(id):
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    student = Student.query.get_or_404(id)
+
+    if request.method == "POST":
+
+        student.username = request.form["username"]
+        student.name = request.form["name"]
+        student.student_id = request.form["student_id"]
+        student.email = request.form["email"]
+        student.mobile = request.form["mobile"]
+        student.course = request.form["course"]
+        student.branch = request.form["branch"]
+        student.year = request.form["year"]
+        student.gender = request.form["gender"]
+        student.hostel_type = request.form["hostel_type"]
+        student.hostel_name = request.form["hostel_name"]
+        student.room_no = request.form["room_no"]
+        student.parent_name = request.form["parent_name"]
+        student.parent_mobile = request.form["parent_mobile"]
+        student.address = request.form["address"]
+
+        # Password update (optional)
+        password = request.form.get("password")
+
+        if password:
+            student.password = bcrypt.generate_password_hash(
+                password
+            ).decode("utf-8")
+
+        # Photo update
+        photo = request.files.get("photo")
+
+        if photo and photo.filename != "":
+
+            # Delete old photo
+            if student.photo:
+
+                old_photo = os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    student.photo
+                )
+
+                if os.path.exists(old_photo):
+                    os.remove(old_photo)
+
+            filename = secure_filename(photo.filename)
+
+            photo.save(
+                os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    filename
+                )
+            )
+
+            student.photo = filename
+
+        db.session.commit()
+
+        flash(
+            "Student updated successfully!",
+            "success"
+        )
+
+        return redirect("/view_students")
+
+    return render_template(
+        "edit_student.html",
+        student=student
+    )
+
+@app.route("/add_warden")
+def add_warden():
+    return "<h1>Add Warden Page</h1>"
+
+@app.route("/add_room", methods=["GET", "POST"])
+def add_room():
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    if request.method == "POST":
+
+        room_no = request.form["room_no"]
+        hostel_type = request.form["hostel_type"]
+        hostel_name = request.form["hostel_name"]
+        floor = request.form["floor"]
+        capacity = int(request.form["capacity"])
+        status = request.form["status"]
+
+        # Duplicate Room Check
+        room = Room.query.filter_by(room_no=room_no).first()
+
+        if room:
+
+            flash("Room Number already exists!", "danger")
+
+            return redirect("/add_room")
+
+        # Create Room
+        new_room = Room(
+
+            room_no=room_no,
+
+            hostel_type=hostel_type,
+
+            hostel_name=hostel_name,
+
+            floor=floor,
+
+            capacity=capacity,
+
+            occupied=0,
+
+            available=capacity,
+
+            status=status
+
+        )
+
+        db.session.add(new_room)
+
+        db.session.commit()
+
+        flash("Room Added Successfully!", "success")
+
+        return redirect("/add_room")
+
+    return render_template("add_room.html")
+
+@app.route("/complaints")
+def complaints():
+    return "<h1>Complaints Page</h1>"
 
 # ---------------- CREATE DATABASE ---------------- #
 
@@ -115,3 +418,4 @@ if __name__ == "__main__":
             print("✅ Default Admin Created")
 
     app.run(debug=True)
+

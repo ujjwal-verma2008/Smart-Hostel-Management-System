@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Room | Smart Hostel Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/add_room.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="form-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-bed"></i>
+
+            <h1>Add New Room</h1>
+
+            <p>Enter Room Details</p>
+
+        </div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            <div class="flash {{ category }}">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endwith %}
+        <form method="POST">
+
+            <!-- Room Number -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-door-open"></i>
+
+                    Room Number
+
+                </label>
+
+                <input
+                    type="text"
+                    name="room_no"
+                    placeholder="Enter Room Number"
+                    required>
+
+            </div>
+
+            <!-- Hostel Type -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-building"></i>
+
+                    Hostel Type
+
+                </label>
+
+                <select
+                    name="hostel_type"
+                    id="hostelType"
+                    required>
+
+                    <option value="">
+                        Select Hostel Type
+                    </option>
+
+                    <option value="boys">
+                        Boys Hostel
+                    </option>
+
+                    <option value="girls">
+                        Girls Hostel
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Hostel Name -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-hotel"></i>
+
+                    Hostel Name
+
+                </label>
+
+                <select
+                    name="hostel_name"
+                    id="hostelName"
+                    required>
+
+                    <option value="">
+                        Select Hostel Name
+                    </option>
+
+                </select>
+
+            </div>
+                        <!-- Floor -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-layer-group"></i>
+
+                    Floor
+
+                </label>
+
+                <select
+                    name="floor"
+                    required>
+
+                    <option value="">
+                        Select Floor
+                    </option>
+
+                    <option value="Ground Floor">
+                        Ground Floor
+                    </option>
+
+                    <option value="1st Floor">
+                        1st Floor
+                    </option>
+
+                    <option value="2nd Floor">
+                        2nd Floor
+                    </option>
+
+                    <option value="3rd Floor">
+                        3rd Floor
+                    </option>
+
+                    <option value="4th Floor">
+                        4th Floor
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Capacity -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-users"></i>
+
+                    Room Capacity
+
+                </label>
+
+                <input
+                    type="number"
+                    name="capacity"
+                    placeholder="Enter Room Capacity"
+                    min="1"
+                    max="10"
+                    required>
+
+            </div>
+
+            <!-- Room Status -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Room Status
+
+                </label>
+
+                <select
+                    name="status"
+                    required>
+
+                    <option value="Available">
+                        Available
+                    </option>
+
+                    <option value="Maintenance">
+                        Maintenance
+                    </option>
+
+                    <option value="Reserved">
+                        Reserved
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Occupied Students -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-user-check"></i>
+
+                    Occupied Students
+
+                </label>
+
+                <input
+                    type="number"
+                    value="0"
+                    readonly>
+
+            </div>
+
+            <!-- Available Beds -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-bed"></i>
+
+                    Available Beds
+
+                </label>
+
+                <input
+                    type="number"
+                    id="availableBeds"
+                    value="0"
+                    readonly>
+
+            </div>
+                        <!-- Buttons -->
+
+            <div class="button-group">
+
+                <button
+                    type="submit"
+                    class="submit-btn">
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    Add Room
+
+                </button>
+
+                <a
+                    href="/admin"
+                    class="dashboard-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/add_room.js') }}"></script>
+
+</body>
+
+</html>

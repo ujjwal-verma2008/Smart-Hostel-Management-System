@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student | Smart Hostel Management System</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/add_student.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="page-header">
+
+        <div class="header-left">
+            <i class="fa-solid fa-building"></i>
+
+            <div>
+                <h1>Smart Hostel Management System</h1>
+                <p>Add New Student</p>
+            </div>
+        </div>
+
+        <a href="/admin" class="dashboard-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Dashboard
+        </a>
+
+    </div>
+
+    <form action="/add_student" method="POST" enctype="multipart/form-data">
+
+        <!-- Student Information -->
+
+        <div class="card">
+
+            <h2>
+                <i class="fa-solid fa-user-graduate"></i>
+                Student Information
+            </h2>
+
+            <div class="grid">
+
+                <div class="input-box">
+                    <label>Username</label>
+
+                    <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter Username"
+                    required>
+                </div>
+
+                <div class="input-box">
+                    <label>Full Name</label>
+
+                    <input
+                    type="text"
+                    name="fullname"
+                    placeholder="Enter Full Name"
+                    required>
+                </div>
+
+                <div class="input-box">
+                    <label>College Student ID</label>
+
+                    <input
+                    type="text"
+                    name="student_id"
+                    placeholder="Enter Student ID"
+                    required>
+                </div>
+
+                <div class="input-box">
+                    <label>Email</label>
+
+                    <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter Email"
+                    required>
+                </div>
+
+                <div class="input-box">
+                    <label>Mobile Number</label>
+
+                    <input
+                    type="tel"
+                    name="mobile"
+                    placeholder="Enter Mobile Number"
+                    required>
+                </div>
+
+                <div class="input-box">
+
+                    <label>Gender</label>
+
+                    <select
+                    name="gender"
+                    required>
+
+                        <option value="">Select Gender</option>
+
+                        <option>Male</option>
+
+                        <option>Female</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Academic Details -->
+
+        <div class="card">
+
+            <h2>
+
+                <i class="fa-solid fa-book-open"></i>
+
+                Academic Details
+
+            </h2>
+
+            <div class="grid">
+
+                <div class="input-box">
+
+                    <label>Course</label>
+
+                    <input
+                    type="text"
+                    name="course"
+                    placeholder="B.Tech / MBBS / MBA"
+                    required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Branch</label>
+
+                    <input
+                    type="text"
+                    name="branch"
+                    placeholder="Computer Science"
+                    required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Year</label>
+
+                    <select
+                    name="year"
+                    required>
+
+                        <option value="">Select Year</option>
+
+                        <option>1st Year</option>
+
+                        <option>2nd Year</option>
+
+                        <option>3rd Year</option>
+
+                        <option>4th Year</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Hostel Details -->
+
+        <div class="card">
+
+            <h2>
+
+                <i class="fa-solid fa-bed"></i>
+
+                Hostel Details
+
+            </h2>
+
+            <div class="grid">
+
+                <div class="input-box">
+
+                    <label>Hostel Type</label>
+
+                    <select
+                    id="hostelType"
+                    name="hostel_type"
+                    required>
+
+                        <option value="">Select Hostel</option>
+
+                        <option value="boys">Boys Hostel</option>
+
+                        <option value="girls">Girls Hostel</option>
+
+                    </select>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Hostel Name</label>
+
+                    <select
+                    id="hostelName"
+                    name="hostel_name"
+                    required>
+
+                        <option value="">Select Hostel Name</option>
+
+                    </select>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Room Number</label>
+
+                    <input
+                    type="text"
+                    name="room_number"
+                    placeholder="Room Number"
+                    required>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Parent Details -->
+
+        <div class="card">
+
+            <h2>
+
+                <i class="fa-solid fa-users"></i>
+
+                Parent Details
+
+            </h2>
+
+            <div class="grid">
+
+                <div class="input-box">
+
+                    <label>Parent Name</label>
+
+                    <input
+                    type="text"
+                    name="parent_name"
+                    placeholder="Enter Parent Name"
+                    required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Parent Mobile</label>
+
+                    <input
+                    type="tel"
+                    name="parent_mobile"
+                    placeholder="Enter Parent Mobile"
+                    required>
+
+                </div>
+
+                <div class="input-box full">
+
+                    <label>Address</label>
+
+                    <textarea
+                    name="address"
+                    rows="4"
+                    placeholder="Enter Address"
+                    required></textarea>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Account -->
+
+        <div class="card">
+
+            <h2>
+
+                <i class="fa-solid fa-lock"></i>
+
+                Account Details
+
+            </h2>
+
+            <div class="grid">
+
+                <div class="input-box">
+
+                    <label>Password</label>
+
+                    <div class="password-box">
+
+                        <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Enter Password"
+                        required>
+
+                        <i
+                        id="togglePassword"
+                        class="fa-solid fa-eye"></i>
+
+                    </div>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Student Photo</label>
+
+                    <input
+                    type="file"
+                    name="photo"
+                    accept="image/*">
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Buttons -->
+
+        <div class="button-area">
+
+            <button
+            type="submit"
+            class="save-btn">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Student
+
+            </button>
+
+            <button
+            type="reset"
+            class="reset-btn">
+
+                <i class="fa-solid fa-rotate"></i>
+
+                Reset
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/add_student.js') }}"></script>
+
+</body>
+</html>
