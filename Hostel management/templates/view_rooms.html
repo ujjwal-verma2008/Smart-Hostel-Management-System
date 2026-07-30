@@ -22,13 +22,18 @@
 
 <div class="container">
 
+    <!-- ========================= -->
     <!-- Header -->
+    <!-- ========================= -->
 
     <div class="header">
 
         <h1>
+
             <i class="fa-solid fa-bed"></i>
+
             View Rooms
+
         </h1>
 
         <a href="/admin" class="back-btn">
@@ -41,7 +46,110 @@
 
     </div>
 
-    <!-- Statistics -->
+    <!-- ========================= -->
+    <!-- Hostel Overview -->
+    <!-- ========================= -->
+
+    <div class="hostel-section">
+
+        <h2>
+
+            <i class="fa-solid fa-building"></i>
+
+            Select Hostel
+
+        </h2>
+
+        <div class="hostel-cards">
+
+            {% for hostel in hostel_stats %}
+
+            <a href="/view_rooms?hostel={{ hostel.name }}"
+
+               class="hostel-card">
+
+                <i class="fa-solid fa-hotel"></i>
+
+                <h3>
+
+                    {{ hostel.name }}
+
+                </h3>
+
+                <p>
+
+                    🛏 Total Rooms :
+                    <strong>{{ hostel.total }}</strong>
+
+                </p>
+
+                <p>
+
+                    🟢 Available :
+                    <strong>{{ hostel.available }}</strong>
+
+                </p>
+
+                <p>
+
+                    🔴 Full :
+                    <strong>{{ hostel.full }}</strong>
+
+                </p>
+
+                <p>
+
+                    🟠 Maintenance :
+                    <strong>{{ hostel.maintenance }}</strong>
+
+                </p>
+
+                <div class="progress-bar">
+
+                    <div class="progress"
+
+                         style="width:{{ hostel.percent }}%;">
+
+                    </div>
+
+                </div>
+
+                <p class="progress-text">
+
+                    {{ hostel.percent }}% Occupied
+
+                </p>
+
+            </a>
+
+            {% endfor %}
+
+            <a href="/view_rooms"
+
+               class="hostel-card all-hostels">
+
+                <i class="fa-solid fa-city"></i>
+
+                <h3>
+
+                    All Hostels
+
+                </h3>
+
+                <p>
+
+                    Click to View All Rooms
+
+                </p>
+
+            </a>
+
+        </div>
+
+    </div>
+        <!-- ========================= -->
+    <!-- Dashboard Statistics -->
+    <!-- ========================= -->
 
     <div class="stats">
 
@@ -49,7 +157,7 @@
 
             <i class="fa-solid fa-building"></i>
 
-            <h2>{{ rooms|length }}</h2>
+            <h2>{{ total_rooms }}</h2>
 
             <p>Total Rooms</p>
 
@@ -59,9 +167,16 @@
 
             <i class="fa-solid fa-circle-check"></i>
 
-            <h2>Available</h2>
+            <h2>
 
-            <p>Ready to Allocate</p>
+                {{ hostel_stats
+                    | selectattr("available")
+                    | map(attribute="available")
+                    | sum }}
+
+            </h2>
+
+            <p>Available Rooms</p>
 
         </div>
 
@@ -69,9 +184,16 @@
 
             <i class="fa-solid fa-users"></i>
 
-            <h2>Occupied</h2>
+            <h2>
 
-            <p>Students Living</p>
+                {{ hostel_stats
+                    | selectattr("full")
+                    | map(attribute="full")
+                    | sum }}
+
+            </h2>
+
+            <p>Full Rooms</p>
 
         </div>
 
@@ -79,42 +201,64 @@
 
             <i class="fa-solid fa-screwdriver-wrench"></i>
 
-            <h2>Maintenance</h2>
+            <h2>
 
-            <p>Unavailable</p>
+                {{ hostel_stats
+                    | selectattr("maintenance")
+                    | map(attribute="maintenance")
+                    | sum }}
+
+            </h2>
+
+            <p>Maintenance</p>
 
         </div>
 
     </div>
 
-    <!-- Search & Filter -->
+    <!-- ========================= -->
+    <!-- Search -->
+    <!-- ========================= -->
 
     <div class="toolbar">
 
         <input
+
             type="text"
+
             id="searchRoom"
-            placeholder="🔍 Search Room Number...">
 
-        <select id="hostelFilter">
+            placeholder="🔍 Search Room Number..."
 
-            <option value="all">
-                All Hostels
-            </option>
-
-            <option value="boys">
-                Boys Hostel
-            </option>
-
-            <option value="girls">
-                Girls Hostel
-            </option>
-
-        </select>
+        >
 
     </div>
 
+    <!-- ========================= -->
+    <!-- Selected Hostel -->
+    <!-- ========================= -->
+
+    {% if selected_hostel %}
+
+        <h2 class="table-title">
+
+            {{ selected_hostel }} Hostel Rooms
+
+        </h2>
+
+    {% else %}
+
+        <h2 class="table-title">
+
+            All Hostel Rooms
+
+        </h2>
+
+    {% endif %}
+
+    <!-- ========================= -->
     <!-- Table -->
+    <!-- ========================= -->
 
     <div class="table-container">
 
@@ -144,9 +288,8 @@
 
             </thead>
 
-            <tbody>
-
-                {% for room in rooms %}
+        <tbody>
+                            {% for room in rooms %}
 
                 <tr>
 
@@ -162,7 +305,7 @@
 
                     <td>{{ room.available }}</td>
 
-                                        <!-- Room Status -->
+                    <!-- Status -->
 
                     <td>
 
@@ -199,7 +342,9 @@
                     <td>
 
                         <a href="/edit_room/{{ room.id }}"
+
                            class="action-btn edit-btn"
+
                            title="Edit Room">
 
                             <i class="fa-solid fa-pen-to-square"></i>
@@ -207,7 +352,9 @@
                         </a>
 
                         <a href="/delete_room/{{ room.id }}"
+
                            class="action-btn delete-btn"
+
                            title="Delete Room">
 
                             <i class="fa-solid fa-trash"></i>
@@ -228,7 +375,7 @@
 
                         <i class="fa-solid fa-circle-info"></i>
 
-                        No Rooms Available
+                        No Rooms Found
 
                     </td>
 
@@ -241,11 +388,15 @@
         </table>
 
     </div>
-        <!-- Footer -->
+        <!-- ========================= -->
+    <!-- Footer -->
+    <!-- ========================= -->
 
     <div class="footer">
 
         <p>
+
+            <i class="fa-solid fa-bed"></i>
 
             Smart Hostel Management System © 2026
 
@@ -255,8 +406,13 @@
 
 </div>
 
+<!-- ========================= -->
+<!-- JavaScript -->
+<!-- ========================= -->
+
 <script src="{{ url_for('static', filename='js/view_rooms.js') }}"></script>
 
 </body>
 
 </html>
+        

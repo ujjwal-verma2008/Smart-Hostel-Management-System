@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Notice</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/add_notice.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>Add Hostel Notice</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <div class="input-box">
+
+                    <label>Notice Title</label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Enter Notice Title"
+                        required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Description</label>
+
+                    <textarea
+                        name="description"
+                        rows="8"
+                        placeholder="Write notice here..."
+                        required></textarea>
+
+                </div>
+
+                <div class="buttons">
+
+                    <button type="submit" class="btn save">
+                        Add Notice
+                    </button>
+
+                    <a href="/admin" class="btn back">
+                        Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/add_notice.js') }}"></script>
+
+</body>
+
+</html>

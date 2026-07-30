@@ -226,9 +226,21 @@
 
                 <td>{{ student.hostel_name }}</td>
 
-                <td>{{ student.room_no }}</td>
+                <td>
 
-<td>
+                    {% if student.room %}
+
+                        {{ student.room.room_no }}
+
+                    {% else %}
+
+                        Not Assigned
+
+                    {% endif %}
+
+                </td>
+
+            <td>
 
                    <a href="/student/{{ student.id }}"
                    class="action-btn view-btn"

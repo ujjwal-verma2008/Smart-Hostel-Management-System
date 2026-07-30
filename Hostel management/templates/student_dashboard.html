@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/student_dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Header -->
+
+    <header>
+
+        <div>
+
+            <h1>
+
+                <i class="fa-solid fa-user-graduate"></i>
+
+                Welcome {{ student.name }}
+
+            </h1>
+
+            <p>Smart Hostel Management System</p>
+
+        </div>
+
+        <a href="/student_logout" class="logout-btn">
+
+            <i class="fa-solid fa-right-from-bracket"></i>
+
+            Logout
+
+        </a>
+
+    </header>
+
+    <!-- Profile Card -->
+
+    <div class="profile-card">
+
+        <img
+            src="{{ url_for('static', filename='uploads/students/' + student.photo) }}"
+            alt="Student Photo"
+        >
+
+        <h2>{{ student.name }}</h2>
+
+        <p>{{ student.student_id }}</p>
+
+    </div>
+
+    <!----- Notice Section------->
+    <div class="notice-section">
+
+    <h2>📢 Latest Hostel Notices</h2>
+
+    {% if notices %}
+
+        {% for notice in notices %}
+
+            <div class="notice-card">
+
+                <h3>{{ notice.title }}</h3>
+
+                <p>{{ notice.description }}</p>
+
+                <small>
+                    {{ notice.created_at.strftime("%d-%m-%Y") }}
+                </small>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No notices available.</p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Information Grid -->
+
+    <div class="info-grid">
+
+        <!-- Personal Details -->
+
+        <div class="card">
+
+            <h3>
+
+                <i class="fa-solid fa-user"></i>
+
+                Personal Details
+
+            </h3>
+
+            <table>
+
+                <tr>
+                    <td>Name</td>
+                    <td>{{ student.name }}</td>
+                </tr>
+
+                <tr>
+                    <td>Student ID</td>
+                    <td>{{ student.student_id }}</td>
+                </tr>
+
+                <tr>
+                    <td>Email</td>
+                    <td>{{ student.email }}</td>
+                </tr>
+
+                <tr>
+                    <td>Mobile</td>
+                    <td>{{ student.mobile }}</td>
+                </tr>
+
+                <tr>
+                    <td>Gender</td>
+                    <td>{{ student.gender }}</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <!-- Academic Details -->
+
+        <div class="card">
+
+            <h3>
+
+                <i class="fa-solid fa-graduation-cap"></i>
+
+                Academic Details
+
+            </h3>
+
+            <table>
+
+                <tr>
+                    <td>Course</td>
+                    <td>{{ student.course }}</td>
+                </tr>
+
+                <tr>
+                    <td>Branch</td>
+                    <td>{{ student.branch }}</td>
+                </tr>
+
+                <tr>
+                    <td>Year</td>
+                    <td>{{ student.year }}</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <!-- Hostel Details -->
+
+        <div class="card">
+
+            <h3>
+
+                <i class="fa-solid fa-bed"></i>
+
+                Hostel Details
+
+            </h3>
+
+            <table>
+
+                <tr>
+                    <td>Hostel Type</td>
+                    <td>{{ student.hostel_type }}</td>
+                </tr>
+
+                <tr>
+                    <td>Hostel Name</td>
+                    <td>{{ student.hostel_name }}</td>
+                </tr>
+
+                <tr>
+                    <td>Room Number</td>
+                    <td>{{ student.room_no }}</td>
+                </tr>
+
+                <tr>
+                    <td>Floor</td>
+                    <td>
+
+                        {% if room %}
+
+                            {{ room.floor }}
+
+                        {% else %}
+
+                            Not Assigned
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <!-- Parent Details -->
+
+        <div class="card">
+
+            <h3>
+
+                <i class="fa-solid fa-users"></i>
+
+                Parent Details
+
+            </h3>
+
+            <table>
+
+                <tr>
+                    <td>Parent Name</td>
+                    <td>{{ student.parent_name }}</td>
+                </tr>
+
+                <tr>
+                    <td>Parent Mobile</td>
+                    <td>{{ student.parent_mobile }}</td>
+                </tr>
+
+                <tr>
+                    <td>Address</td>
+                    <td>{{ student.address }}</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/student_dashboard.js') }}"></script>
+
+</body>
+
+</html>

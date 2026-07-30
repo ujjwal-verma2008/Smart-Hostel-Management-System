@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Login | Smart Hostel Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/student_login.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="login-card">
+
+        <!-- Logo -->
+
+        <div class="logo">
+
+            <i class="fa-solid fa-user-graduate"></i>
+
+        </div>
+
+        <!-- Title -->
+
+        <h1>Student Login</h1>
+
+        <p>
+
+            Smart Hostel Management System
+
+        </p>
+
+        <!-- Flash Message -->
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="flash-message">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+        <!-- Login Form -->
+
+        <form action="/student_login"
+
+              method="POST">
+
+            <!-- Student ID -->
+
+            <div class="input-box">
+
+                <i class="fa-solid fa-id-card"></i>
+
+                <input
+
+                    type="text"
+
+                    name="student_id"
+
+                    placeholder="Enter Student ID"
+
+                    required
+
+                >
+
+            </div>
+
+            <!-- Password -->
+
+            <div class="input-box">
+
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+
+                    type="password"
+
+                    id="password"
+
+                    name="password"
+
+                    placeholder="Enter Password"
+
+                    required
+
+                >
+
+                <span id="togglePassword">
+
+                    <i class="fa-solid fa-eye"></i>
+
+                </span>
+
+            </div>
+
+            <!-- Login Button -->
+
+            <button
+
+                type="submit"
+
+                class="login-btn">
+
+                <i class="fa-solid fa-right-to-bracket"></i>
+
+                Login
+
+            </button>
+
+        </form>
+
+        <!-- Footer -->
+
+        <div class="bottom-links">
+
+            <a href="/">
+
+                <i class="fa-solid fa-house"></i>
+
+                Home
+
+            </a>
+
+            <a href="/login">
+
+                <i class="fa-solid fa-user-shield"></i>
+
+                Admin Login
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/student_login.js') }}"></script>
+
+</body>
+
+</html>

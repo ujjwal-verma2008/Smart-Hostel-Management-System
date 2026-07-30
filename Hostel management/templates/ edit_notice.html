@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Notice</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/edit_notice.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Edit Hostel Notice</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="input-box">
+
+                <label>Notice Title</label>
+
+                <input
+                    type="text"
+                    name="title"
+                    value="{{ notice.title }}"
+                    required>
+
+            </div>
+
+            <div class="input-box">
+
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    rows="8"
+                    required>{{ notice.description }}</textarea>
+
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" class="btn update">
+
+                    Update Notice
+
+                </button>
+
+                <a href="/view_notice" class="btn back">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/edit_notice.js') }}"></script>
+
+</body>
+
+</html>

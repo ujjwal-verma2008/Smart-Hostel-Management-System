@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Assign Room</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/assign_room.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="header">
+
+            <h1>
+
+                <i class="fa-solid fa-bed"></i>
+
+                Assign Room
+
+            </h1>
+
+            <a href="/admin" class="back-btn">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+        {% for category, message in messages %}
+
+        <div class="flash {{ category }}">
+
+            {{ message }}
+
+        </div>
+
+        {% endfor %}
+
+        {% endif %}
+
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div class="input-group">
+
+                    <label>
+
+                        <i class="fa-solid fa-user-graduate"></i>
+
+                        Select Student
+
+                    </label>
+
+                    <select 
+                        name="student_id"
+                        required>
+
+                        <option value="">
+
+                            -- Select Student --
+
+                        </option>
+
+                        {% for student in students %}
+
+                        <option value="{{ student.id }}">
+
+                            {{ student.student_id }} - {{ student.name }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                                <div class="input-group">
+
+                    <label>
+
+                        <i class="fa-solid fa-building"></i>
+
+                        Select Room
+
+                    </label>
+
+                    <select
+                        name="room_id"
+                        id="roomSelect"
+                        required>
+
+                        <option value="">
+
+                            -- Select Available Room --
+
+                        </option>
+
+                        {% for room in rooms %}
+
+                        <option
+                            value="{{ room.id }}"
+                            data-capacity="{{ room.capacity }}"
+                            data-occupied="{{ room.occupied }}"
+                            data-available="{{ room.available }}"
+                            data-hostel="{{ room.hostel_name }}">
+
+                            {{ room.room_no }}
+                            |
+                            {{ room.hostel_name }}
+                            |
+                            {{ room.available }} Beds Available
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="room-info">
+
+                <h3>
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    Room Information
+
+                </h3>
+
+                <div class="info-grid">
+
+                    <div class="info-box">
+
+                        <span>Hostel</span>
+
+                        <h4 id="hostelName">
+
+                            -
+
+                        </h4>
+
+                    </div>
+
+                    <div class="info-box">
+
+                        <span>Capacity</span>
+
+                        <h4 id="capacity">
+
+                            -
+
+                        </h4>
+
+                    </div>
+
+                    <div class="info-box">
+
+                        <span>Occupied</span>
+
+                        <h4 id="occupied">
+
+                            -
+
+                        </h4>
+
+                    </div>
+
+                    <div class="info-box">
+
+                        <span>Available</span>
+
+                        <h4 id="available">
+
+                            -
+
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+                        <div class="button-group">
+
+                <button
+                    type="submit"
+                    class="assign-btn">
+
+                    <i class="fa-solid fa-bed"></i>
+
+                    Assign Room
+
+                </button>
+
+                <button
+                    type="reset"
+                    class="reset-btn">
+
+                    <i class="fa-solid fa-rotate-left"></i>
+
+                    Reset
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="footer">
+
+        <p>
+
+            © 2026 Smart Hostel Management System |
+            Room Allocation Module
+
+        </p>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/assign_room.js') }}"></script>
+
+</body>
+
+</html>

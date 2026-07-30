@@ -1,119 +1,163 @@
-// ===============================
-// Elements
-// ===============================
+// =========================================
+// Smart Hostel Management System
+// View Rooms JavaScript
+// =========================================
 
-const searchInput = document.getElementById("searchRoom");
-const hostelFilter = document.getElementById("hostelFilter");
-const tableRows = document.querySelectorAll("tbody tr");
+document.addEventListener("DOMContentLoaded", function () {
 
-// ===============================
-// Live Search
-// ===============================
+    // =========================================
+    // Elements
+    // =========================================
 
-searchInput.addEventListener("keyup", function () {
+    const searchInput = document.getElementById("searchRoom");
 
-    const value = this.value.toLowerCase();
+    const rows = document.querySelectorAll("tbody tr");
 
-    tableRows.forEach(function (row) {
+    // =========================================
+    // Live Search
+    // =========================================
 
-        const roomNo =
-            row.cells[0].textContent.toLowerCase();
+    if (searchInput) {
 
-        if (roomNo.includes(value)) {
+        searchInput.addEventListener("keyup", function () {
 
-            row.style.display = "";
+            const value = this.value.toLowerCase().trim();
 
-        }
+            rows.forEach(function (row) {
 
-        else {
+                const roomNo = row.cells[0].textContent.toLowerCase();
 
-            row.style.display = "none";
+                const hostel = row.cells[1].textContent.toLowerCase();
 
-        }
+                if (
+                    roomNo.includes(value) ||
+                    hostel.includes(value)
+                ) {
 
-    });
+                    row.style.display = "";
 
-});
+                }
 
-// ===============================
-// Hostel Filter
-// ===============================
+                else {
 
-hostelFilter.addEventListener("change", function () {
+                    row.style.display = "none";
 
-    const value = this.value.toLowerCase();
+                }
 
-    tableRows.forEach(function (row) {
+            });
 
-        const hostel =
-            row.cells[1].textContent.toLowerCase();
+        });
 
-        if (value === "all") {
+    }
 
-            row.style.display = "";
+    // =========================================
+    // Delete Confirmation
+    // =========================================
 
-        }
+    const deleteButtons =
+        document.querySelectorAll(".delete-btn");
 
-        else if (hostel.includes(value)) {
+    deleteButtons.forEach(function (button) {
 
-            row.style.display = "";
+        button.addEventListener("click", function (event) {
 
-        }
+            const result = confirm(
+                "Are you sure you want to delete this room?"
+            );
 
-        else {
+            if (!result) {
 
-            row.style.display = "none";
+                event.preventDefault();
 
-        }
+            }
 
-    });
-
-});
-
-// ===============================
-// Delete Confirmation
-// ===============================
-
-const deleteButtons =
-    document.querySelectorAll(".delete-btn");
-
-deleteButtons.forEach(function (button) {
-
-    button.addEventListener("click", function (e) {
-
-        const confirmDelete =
-            confirm("Are you sure you want to delete this room?");
-
-        if (!confirmDelete) {
-
-            e.preventDefault();
-
-        }
+        });
 
     });
 
-});
+    // =========================================
+    // Table Hover Animation
+    // =========================================
 
-// ===============================
-// Row Hover Animation
-// ===============================
+    rows.forEach(function (row) {
 
-tableRows.forEach(function (row) {
+        row.addEventListener("mouseenter", function () {
 
-    row.addEventListener("mouseenter", function () {
+            row.style.transition = ".3s";
 
-        row.style.transition = ".3s";
+        });
 
     });
 
-});
+    // =========================================
+    // Progress Bar Animation
+    // =========================================
 
-// ===============================
-// Page Loaded
-// ===============================
+    const progressBars =
+        document.querySelectorAll(".progress");
 
-window.addEventListener("load", function () {
+    progressBars.forEach(function (bar) {
 
-    console.log("View Rooms Loaded Successfully.");
+        const width = bar.style.width;
+
+        bar.style.width = "0%";
+
+        setTimeout(function () {
+
+            bar.style.width = width;
+
+        }, 200);
+
+    });
+
+    // =========================================
+    // Hostel Card Hover Effect
+    // =========================================
+
+    const hostelCards =
+        document.querySelectorAll(".hostel-card");
+
+    hostelCards.forEach(function (card) {
+
+        card.addEventListener("mouseenter", function () {
+
+            card.style.transition = ".35s";
+
+        });
+
+    });
+
+    // =========================================
+    // Smooth Fade for Table
+    // =========================================
+
+    const table =
+        document.querySelector(".table-container");
+
+    if (table) {
+
+        table.style.opacity = "0";
+
+        table.style.transform = "translateY(20px)";
+
+        setTimeout(function () {
+
+            table.style.transition = ".5s";
+
+            table.style.opacity = "1";
+
+            table.style.transform = "translateY(0px)";
+
+        }, 150);
+
+    }
+
+    // =========================================
+    // Console Message
+    // =========================================
+
+    console.log(
+        "✅ View Rooms Loaded Successfully"
+    );
 
 });

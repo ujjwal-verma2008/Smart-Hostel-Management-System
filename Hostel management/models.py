@@ -93,6 +93,32 @@ class Student(db.Model):
 
     password = db.Column(db.String(255), nullable=False)
 
+    # Room Allocation
+    room_id = db.Column(
+        db.Integer,
+        db.ForeignKey("rooms.id"),
+        nullable=True
+    )
+
+    room = db.relationship(
+        "Room",
+        backref="students"
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+    
+class Notice(db.Model):
+    __tablename__ = "notices"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    title = db.Column(db.String(200), nullable=False)
+
+    description = db.Column(db.Text, nullable=False)
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
