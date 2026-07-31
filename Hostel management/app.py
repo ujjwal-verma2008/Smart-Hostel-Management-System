@@ -141,7 +141,73 @@ def student_logout():
 
     return redirect("/student_login")
 
+@app.route("/change_password", methods=["GET", "POST"])
+def change_password():
 
+    if "student_id" not in session:
+        return redirect("/student_login")
+
+    student = Student.query.get_or_404(session["student_id"])
+
+    if request.method == "POST":
+
+        current_password = request.form["current_password"]
+        new_password = request.form["new_password"]
+        confirm_password = request.form["confirm_password"]
+
+        # Verify current password
+        if not bcrypt.check_password_hash(
+            student.password,
+            current_password
+        ):
+
+            flash(
+                "Current password is incorrect!",
+                "danger"
+            )
+
+            return redirect("/change_password")
+
+        # Check new password match
+        if new_password != confirm_password:
+
+            flash(
+                "New password and Confirm password do not match!",
+                "danger"
+            )
+
+            return redirect("/change_password")
+
+        # Prevent same password
+        if bcrypt.check_password_hash(
+            student.password,
+            new_password
+        ):
+
+            flash(
+                "New password cannot be the same as your current password!",
+                "warning"
+            )
+
+            return redirect("/change_password")
+
+        # Hash new password
+        hashed_password = bcrypt.generate_password_hash(
+            new_password
+        ).decode("utf-8")
+
+        student.password = hashed_password
+
+        db.session.commit()
+
+        flash(
+            "Password changed successfully!",
+            "success"
+        )
+
+        return redirect("/student_dashboard")
+
+    return render_template("change_password.html")
 # ---------------- BOYS PAGE ---------------- #
 
 @app.route("/boys")

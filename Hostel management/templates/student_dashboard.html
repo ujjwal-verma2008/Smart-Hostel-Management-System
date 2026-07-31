@@ -40,13 +40,25 @@
 
         </div>
 
-        <a href="/student_logout" class="logout-btn">
+        <div class="header-buttons">
 
-            <i class="fa-solid fa-right-from-bracket"></i>
+            <a href="/change_password" class="change-btn">
 
-            Logout
+                <i class="fa-solid fa-key"></i>
 
-        </a>
+                Change Password
+
+            </a>
+
+            <a href="/student_logout" class="logout-btn">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Logout
+
+            </a>
+
+        </div>
 
     </header>
 
@@ -65,38 +77,7 @@
 
     </div>
 
-    <!----- Notice Section------->
-    <div class="notice-section">
-
-    <h2>📢 Latest Hostel Notices</h2>
-
-    {% if notices %}
-
-        {% for notice in notices %}
-
-            <div class="notice-card">
-
-                <h3>{{ notice.title }}</h3>
-
-                <p>{{ notice.description }}</p>
-
-                <small>
-                    {{ notice.created_at.strftime("%d-%m-%Y") }}
-                </small>
-
-            </div>
-
-            {% endfor %}
-
-        {% else %}
-
-            <p>No notices available.</p>
-
-        {% endif %}
-
-    </div>
-
-    <!-- Information Grid -->
+     <!-- Information Grid -->
 
     <div class="info-grid">
 
@@ -143,6 +124,8 @@
 
         </div>
 
+
+   
         <!-- Academic Details -->
 
         <div class="card">
@@ -258,6 +241,37 @@
             </table>
 
         </div>
+
+    </div>
+
+    <!----- Notice Section------->
+    <div class="notice-section">
+
+        <h2>📢 Latest Hostel Notices</h2>
+
+        {% if notices %}
+
+            {% for notice in notices %}
+
+            <div class="notice-card">
+
+                <h3>{{ notice.title }}</h3>
+
+                <p>{{ notice.description }}</p>
+
+                <small>
+                    {{ notice.created_at.strftime("%d-%m-%Y") }}
+                </small>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No notices available.</p>
+
+        {% endif %}
 
     </div>
 

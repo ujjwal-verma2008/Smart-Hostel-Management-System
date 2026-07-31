@@ -351,3 +351,75 @@ table td:last-child{
     color:gray;
 
 }
+
+/* ==========================================
+   Header Buttons
+========================================== */
+
+.header-buttons{
+
+    display:flex;
+
+    gap:12px;
+
+    align-items:center;
+
+}
+
+.change-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    text-decoration:none;
+
+    color:white;
+
+    background:#0ea5e9;
+
+    padding:12px 20px;
+
+    border-radius:10px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.change-btn:hover{
+
+    background:#0284c7;
+
+    transform:translateY(-2px);
+
+}
+
+.logout-btn{
+
+    text-decoration:none;
+
+    color:white;
+
+    background:#ef4444;
+
+    padding:12px 22px;
+
+    border-radius:10px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.logout-btn:hover{
+
+    background:#dc2626;
+
+    transform:translateY(-2px);
+
+}
