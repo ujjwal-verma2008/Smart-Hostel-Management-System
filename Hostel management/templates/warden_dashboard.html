@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Warden Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/warden_dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= Sidebar ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <div class="warden-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+
+            <h2>{{ session["warden_name"] }}</h2>
+
+            <span>{{ session["hostel_name"] }}</span>
+
+        </div>
+
+        <ul>
+
+            <li class="active">
+
+                <a href="/warden_dashboard">
+
+                    <i class="fa-solid fa-house"></i>
+
+                    <span>Dashboard</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="/warden_students">
+
+                    <i class="fa-solid fa-users"></i>
+
+                    <span>Students</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="/warden_rooms">
+
+                    <i class="fa-solid fa-bed"></i>
+
+                    <span>Rooms</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="/room_change_requests">
+
+                    <i class="fa-solid fa-right-left"></i>
+
+                    <span>Room Change Requests</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="/warden_notice">
+
+                    <i class="fa-solid fa-bullhorn"></i>
+
+                    <span>Notice Board</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="/warden_profile">
+
+                    <i class="fa-solid fa-user"></i>
+
+                    <span>My Profile</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="/warden_logout">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    <span>Logout</span>
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+
+
+    <!-- ================= Main Content ================= -->
+
+    <main class="main-content">
+
+        <!-- Header -->
+
+        <header class="header">
+
+            <div class="welcome">
+
+                <h1>
+
+                    Welcome,
+
+                    {{ session["warden_name"] }}
+
+                </h1>
+
+                <p>
+
+                    {{ session["hostel_name"] }}
+
+                    |
+
+                    {{ session["hostel_type"] }}
+
+                </p>
+
+            </div>
+
+            <div class="header-right">
+
+                <button class="notification">
+
+                    <i class="fa-solid fa-bell"></i>
+
+                </button>
+
+                <a href="/warden_logout" class="logout-btn">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Logout
+
+                </a>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- ================= Dashboard Cards ================= -->
+
+        <section class="cards">
+
+            <div class="card blue">
+
+                <i class="fa-solid fa-users"></i>
+
+                <h2>{{ total_students }}</h2>
+
+                <p>Total Students</p>
+
+            </div>
+
+
+            <div class="card indigo">
+
+                <i class="fa-solid fa-bed"></i>
+
+                <h2>{{ total_rooms }}</h2>
+
+                <p>Total Rooms</p>
+
+            </div>
+
+
+            <div class="card green">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                <h2>{{ available_rooms }}</h2>
+
+                <p>Available Rooms</p>
+
+            </div>
+
+
+            <div class="card red">
+
+                <i class="fa-solid fa-circle-xmark"></i>
+
+                <h2>{{ occupied_rooms }}</h2>
+
+                <p>Occupied Rooms</p>
+
+            </div>
+
+
+            <div class="card orange">
+
+                <i class="fa-solid fa-right-left"></i>
+
+                <h2>{{ pending_requests }}</h2>
+
+                <p>Pending Room Change</p>
+
+            </div>
+
+        </section>
+                <!-- ================= Latest Notices ================= -->
+
+        <section class="notice-section">
+
+            <div class="section-title">
+
+                <h2>
+
+                    <i class="fa-solid fa-bullhorn"></i>
+
+                    Latest Notices
+
+                </h2>
+
+            </div>
+
+            {% if notices %}
+
+                {% for notice in notices %}
+
+                <div class="notice-card">
+
+                    <h3>{{ notice.title }}</h3>
+
+                    <p>{{ notice.description }}</p>
+
+                    <small>
+
+                        {{ notice.created_at.strftime("%d %b %Y") }}
+
+                    </small>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-card">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    <p>No notices available.</p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- ================= Pending Room Change Requests ================= -->
+
+        <section class="request-section">
+
+            <div class="section-title">
+
+                <h2>
+
+                    <i class="fa-solid fa-right-left"></i>
+
+                    Pending Room Change Requests
+
+                </h2>
+
+            </div>
+
+            {% if pending_students %}
+
+            <table class="request-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Student ID</th>
+
+                        <th>Name</th>
+
+                        <th>Current Room</th>
+
+                        <th>Reason</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for student in pending_students %}
+
+                    <tr>
+
+                        <td>{{ student.student_id }}</td>
+
+                        <td>{{ student.name }}</td>
+
+                        <td>{{ student.room_no }}</td>
+
+                        <td>{{ student.reason }}</td>
+
+                        <td>
+
+                            <a href="/request/{{ student.id }}">
+
+                                View Details
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+                <div class="empty-card">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    <p>No Pending Requests.</p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- ================= Quick Actions ================= -->
+
+        <section class="quick-actions">
+
+            <div class="section-title">
+
+                <h2>
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    Quick Actions
+
+                </h2>
+
+            </div>
+
+            <div class="action-grid">
+
+                <a href="/warden_students" class="action-card">
+
+                    <i class="fa-solid fa-users"></i>
+
+                    <span>Students</span>
+
+                </a>
+
+                <a href="/warden_rooms" class="action-card">
+
+                    <i class="fa-solid fa-bed"></i>
+
+                    <span>Rooms</span>
+
+                </a>
+
+                <a href="/room_change_requests" class="action-card">
+
+                    <i class="fa-solid fa-right-left"></i>
+
+                    <span>Room Requests</span>
+
+                </a>
+
+                <a href="/warden_notice" class="action-card">
+
+                    <i class="fa-solid fa-bullhorn"></i>
+
+                    <span>Notice Board</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/warden_dashboard.js') }}"></script>
+
+</body>
+
+</html>

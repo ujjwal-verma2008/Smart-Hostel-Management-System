@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Warden</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/add_warden.css') }}">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-user-shield"></i>
+
+            <h2>Add New Warden</h2>
+
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form action="/add_warden" method="POST">
+
+                    <!-- Row 1 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Full Name</label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Enter Full Name"
+                        required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Username</label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Enter Username"
+                        required>
+
+                </div>
+
+            </div>
+
+            <!-- Row 2 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Email</label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Enter Email"
+                        required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Mobile Number</label>
+
+                    <input
+                        type="text"
+                        name="mobile"
+                        placeholder="Enter Mobile Number"
+                        maxlength="10"
+                        required>
+
+                </div>
+
+            </div>
+
+            <!-- Row 3 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Hostel Type</label>
+
+                    <select
+                    
+                        name="hostel_type"
+                        id="hostel_type"
+                        required>
+
+                        <option value="">Select Hostel Type</option>
+
+                        <option value="Boys">Boys</option>
+
+                        <option value="Girls">Girls</option>
+
+                        <option value="MBBS Boys">MBBS Boys</option>
+
+                        <option value="MBBS Girls">MBBS Girls</option>
+
+                    </select>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Hostel Name</label>
+
+                    <select
+                        name="hostel_name"
+                        id="hostel_name"
+                        required>
+
+                        <option value="">Select Hostel</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- Row 4 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Password</label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Enter Password"
+                        required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Confirm Password</label>
+
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        id="confirm_password"
+                        placeholder="Confirm Password"
+                        required>
+
+                </div>
+
+            </div>
+                        <!-- Buttons -->
+
+            <div class="button-group">
+
+                <button
+                    type="submit"
+                    class="save-btn">
+
+                    <i class="fa-solid fa-user-plus"></i>
+
+                    Add Warden
+
+                </button>
+
+                <a
+                    href="{{ url_for('admin_dashboard') }}"
+                    class="back-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/add_warden.js') }}"></script>
+
+</body>
+
+</html>

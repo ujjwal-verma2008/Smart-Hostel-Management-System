@@ -14,10 +14,51 @@ class Warden(db.Model):
     __tablename__ = "wardens"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(100), unique=True, nullable=False)
-    password = db.Column(db.String(255), nullable=False)
-    hostel_type = db.Column(db.String(20), nullable=False)   # Boys / Girls
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    username = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    email = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    mobile = db.Column(
+        db.String(15),
+        nullable=False
+    )
+
+    password = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    hostel_type = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    hostel_name = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    def __repr__(self):
+        return f"<Warden {self.username}>"
 
 
 

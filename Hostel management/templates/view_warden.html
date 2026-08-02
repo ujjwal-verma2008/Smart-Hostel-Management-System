@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>View Wardens</title>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/view_warden.css') }}">
+
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <h1>
+                <i class="fa-solid fa-user-shield"></i>
+                View Wardens
+            </h1>
+
+            <a href="/admin" class="back-btn">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back
+
+            </a>
+
+        </div>
+
+        <!-- Search Box -->
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by Name, Username or Hostel...">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+        </div>
+
+        <!-- Flash Message -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+        {% endwith %}
+
+        <!-- Table -->
+
+        <div class="table-container">
+
+            <table id="wardenTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Name</th>
+
+                        <th>Username</th>
+
+                        <th>Email</th>
+
+                        <th>Mobile</th>
+
+                        <th>Hostel Type</th>
+
+                        <th>Hostel Name</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                                    {% if wardens %}
+
+                    {% for warden in wardens %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+
+                        <td>{{ warden.name }}</td>
+
+                        <td>{{ warden.username }}</td>
+
+                        <td>{{ warden.email }}</td>
+
+                        <td>{{ warden.mobile }}</td>
+
+                        <td>{{ warden.hostel_type }}</td>
+
+                        <td>{{ warden.hostel_name }}</td>
+
+                        <td class="action-buttons">
+
+                            <a
+                                href="/edit_warden/{{ warden.id }}"
+                                class="edit-btn">
+
+                                <i class="fa-solid fa-pen-to-square"></i>
+
+                                Edit
+
+                            </a>
+
+                            <a
+                                href="/delete_warden/{{ warden.id }}"
+                                class="delete-btn"
+                                onclick="return confirm('Are you sure you want to delete this warden?');">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="8" class="no-data">
+
+                            <i class="fa-solid fa-circle-info"></i>
+
+                            No Wardens Found
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/view_warden.js') }}"></script>
+
+</body>
+
+</html>

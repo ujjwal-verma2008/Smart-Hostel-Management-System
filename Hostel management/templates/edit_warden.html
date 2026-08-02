@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Warden</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/edit_warden.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <!-- Title -->
+
+        <div class="title">
+
+            <i class="fa-solid fa-user-pen"></i>
+
+            <h2>Edit Warden</h2>
+
+        </div>
+
+        <!-- Flash Message -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+        {% endwith %}
+
+        <form
+            action="/edit_warden/{{ warden.id }}"
+            method="POST">
+
+            <!-- Row 1 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Full Name</label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ warden.name }}"
+                        required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Username</label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        value="{{ warden.username }}"
+                        required>
+
+                </div>
+
+            </div>
+
+            <!-- Row 2 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Email</label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        value="{{ warden.email }}"
+                        required>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Mobile Number</label>
+
+                    <input
+                        type="text"
+                        name="mobile"
+                        value="{{ warden.mobile }}"
+                        maxlength="10"
+                        required>
+
+                </div>
+
+            </div>
+
+                        <!-- Row 3 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Hostel Type</label>
+
+                    <select
+                        name="hostel_type"
+                        id="hostel_type"
+                        required>
+
+                        <option value="Boys"
+                            {% if warden.hostel_type == "Boys" %}selected{% endif %}>
+                            Boys
+                        </option>
+
+                        <option value="Girls"
+                            {% if warden.hostel_type == "Girls" %}selected{% endif %}>
+                            Girls
+                        </option>
+
+                        <option value="MBBS Boys"
+                            {% if warden.hostel_type == "MBBS Boys" %}selected{% endif %}>
+                            MBBS Boys
+                        </option>
+
+                        <option value="MBBS Girls"
+                            {% if warden.hostel_type == "MBBS Girls" %}selected{% endif %}>
+                            MBBS Girls
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>Hostel Name</label>
+
+                    <select
+                        name="hostel_name"
+                        id="hostel_name"
+                        required>
+
+                        <option value="{{ warden.hostel_name }}" selected>
+                            {{ warden.hostel_name }}
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+
+            <div class="button-group">
+
+                <button
+                    type="submit"
+                    class="update-btn">
+
+                    <i class="fa-solid fa-floppy-disk"></i>
+
+                    Update Warden
+
+                </button>
+
+                <a
+                    href="{{ url_for('view_warden') }}"
+                    class="back-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/edit_warden.js') }}"></script>
+
+</body>
+
+</html>

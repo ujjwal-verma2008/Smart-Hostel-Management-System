@@ -6,6 +6,8 @@ from config import Config
 from database import db
 from models import Admin, Student, Warden, Room, Notice
 from flask_bcrypt import Bcrypt
+from flask import jsonify
+from sqlalchemy import func
 
 app = Flask(__name__)
 
@@ -19,11 +21,19 @@ app.config.from_object(Config)
 # Database Initialize
 db.init_app(app)
 
-UPLOAD_FOLDER = "static/uploads/students"
+STUDENT_UPLOAD_FOLDER = os.path.join(
+    app.root_path,
+    "static",
+    "uploads",
+    "students"
+)
 
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+WARDEN_UPLOAD_FOLDER = os.path.join(
+    app.root_path,
+    "static",
+    "uploads",
+    "wardens"
+)
 
 
 # ---------------- HOME PAGE ---------------- #
@@ -301,9 +311,256 @@ def edit_notice(id):
     )
 # ---------------- WARDEN PAGE ---------------- #
 
-@app.route("/warden")
+@app.route("/warden_login", methods=["GET", "POST"])
+def warden_login():
+
+    if request.method == "POST":
+
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        warden = Warden.query.filter_by(
+            username=username
+        ).first()
+
+        if warden and bcrypt.check_password_hash(
+            warden.password,
+            password
+        ):
+
+            session["warden_id"] = warden.id
+            session["warden_name"] = warden.name
+            session["hostel_name"] = warden.hostel_name
+            session["hostel_type"] = warden.hostel_type
+
+           
+
+            flash(
+                "Login Successful!",
+                "success"
+            )
+
+            return redirect(url_for("warden_dashboard"))
+
+        flash(
+            "Invalid Username or Password.",
+            "danger"
+        )
+
+    return render_template("warden_login.html")
+
+@app.route("/warden_dashboard")
 def warden_dashboard():
-    return render_template("warden.html")
+
+    # -------------------------------
+    # Check Login
+    # -------------------------------
+
+    if "warden_id" not in session:
+
+        flash("Please login first.", "warning")
+
+        return redirect("/warden_login")
+
+    hostel_name = session.get("hostel_name")
+    hostel_type = session.get("hostel_type")
+
+    # -------------------------------
+    # Dashboard Counts
+    # -------------------------------
+
+    total_students = Student.query.filter_by(
+        hostel_name=hostel_name
+    ).count()
+
+    total_rooms = Room.query.filter_by(
+        hostel_name=hostel_name
+    ).count()
+
+    available_rooms = Room.query.filter_by(
+        hostel_name=hostel_name,
+        status="Available"
+    ).count()
+
+    occupied_rooms = Room.query.filter_by(
+        hostel_name=hostel_name,
+        status="Occupied"
+    ).count()
+
+    # -------------------------------
+    # Temporary (Room Change Module)
+    # -------------------------------
+
+    pending_requests = 0
+
+    pending_students = []
+
+    # -------------------------------
+    # Latest Notices
+    # -------------------------------
+
+    notices = Notice.query.order_by(
+        Notice.created_at.desc()
+    ).limit(5).all()
+
+    # -------------------------------
+    # Dashboard
+    # -------------------------------
+
+    return render_template(
+
+        "warden_dashboard.html",
+
+        total_students=total_students,
+
+        total_rooms=total_rooms,
+
+        available_rooms=available_rooms,
+
+        occupied_rooms=occupied_rooms,
+
+        pending_requests=pending_requests,
+
+        pending_students=pending_students,
+
+        notices=notices
+
+    )
+
+@app.route("/view_warden")
+def view_warden():
+
+    # Admin Login Check
+    if "admin_id" not in session:
+        flash("Please login first.", "warning")
+        return redirect(url_for("login"))
+
+    wardens = Warden.query.order_by(Warden.id.desc()).all()
+
+    return render_template(
+        "view_warden.html",
+        wardens=wardens
+    )
+
+@app.route("/edit_warden/<int:id>", methods=["GET", "POST"])
+def edit_warden(id):
+
+    # Admin Login Check
+    if "admin_id" not in session:
+        flash("Please login first.", "warning")
+        return redirect(url_for("login"))
+
+    # Find Warden
+    warden = Warden.query.get_or_404(id)
+
+    if request.method == "POST":
+
+        name = request.form["name"].strip()
+        username = request.form["username"].strip()
+        email = request.form["email"].strip()
+        mobile = request.form["mobile"].strip()
+        hostel_type = request.form["hostel_type"]
+        hostel_name = request.form["hostel_name"]
+
+        # ----------------------------
+        # Duplicate Username Check
+        # ----------------------------
+
+        username_exist = Warden.query.filter(
+            Warden.username == username,
+            Warden.id != id
+        ).first()
+
+        if username_exist:
+            flash("Username already exists.", "danger")
+            return redirect(url_for("edit_warden", id=id))
+
+        # ----------------------------
+        # Duplicate Email Check
+        # ----------------------------
+
+        email_exist = Warden.query.filter(
+            Warden.email == email,
+            Warden.id != id
+        ).first()
+
+        if email_exist:
+            flash("Email already exists.", "danger")
+            return redirect(url_for("edit_warden", id=id))
+
+        # ----------------------------
+        # Update Details
+        # ----------------------------
+
+        warden.name = name
+        warden.username = username
+        warden.email = email
+        warden.mobile = mobile
+        warden.hostel_type = hostel_type
+        warden.hostel_name = hostel_name
+
+        db.session.commit()
+
+        flash("Warden updated successfully!", "success")
+
+        return redirect(url_for("view_warden"))
+
+    return render_template(
+        "edit_warden.html",
+        warden=warden
+    )
+
+@app.route("/delete_warden/<int:id>")
+def delete_warden(id):
+
+    # ----------------------------
+    # Admin Login Check
+    # ----------------------------
+
+    if "admin_id" not in session:
+
+        flash("Please login first.", "warning")
+
+        return redirect(url_for("login"))
+
+    # ----------------------------
+    # Find Warden
+    # ----------------------------
+
+    warden = Warden.query.get_or_404(id)
+
+    # ----------------------------
+    # Delete Warden
+    # ----------------------------
+
+    db.session.delete(warden)
+
+    db.session.commit()
+
+    flash(
+        "Warden deleted successfully!",
+        "success"
+    )
+
+    return redirect(url_for("view_warden"))
+
+@app.route("/warden_logout")
+def warden_logout():
+
+    session.pop("warden_id", None)
+    session.pop("warden_name", None)
+    session.pop("hostel_name", None)
+    session.pop("hostel_type", None)
+    
+
+    flash(
+        "Logged out successfully.",
+        "success"
+    )
+
+    return redirect(
+        url_for("warden_login")
+    )
 
 
 @app.route("/add_student", methods=["GET", "POST"])
@@ -377,7 +634,7 @@ def add_student():
 
             photo.save(
                 os.path.join(
-                    app.config["UPLOAD_FOLDER"],
+                    STUDENT_UPLOAD_FOLDER,
                     filename
                 )
             )
@@ -447,7 +704,7 @@ def delete_student(id):
     if student.photo:
 
         photo_path = os.path.join(
-            app.config["UPLOAD_FOLDER"],
+            STUDENT_UPLOAD_FOLDER,
             student.photo
         )
 
@@ -505,7 +762,7 @@ def edit_student(id):
             if student.photo:
 
                 old_photo = os.path.join(
-                    app.config["UPLOAD_FOLDER"],
+                    STUDENT_UPLOAD_FOLDER,
                     student.photo
                 )
 
@@ -516,7 +773,7 @@ def edit_student(id):
 
             photo.save(
                 os.path.join(
-                    app.config["UPLOAD_FOLDER"],
+                    STUDENT_UPLOAD_FOLDER,
                     filename
                 )
             )
@@ -780,9 +1037,85 @@ def assign_room():
     )
 
 
-@app.route("/add_warden")
+@app.route("/add_warden", methods=["GET", "POST"])
 def add_warden():
-    return "<h1>Add Warden Page</h1>"
+
+    if request.method == "POST":
+
+        name = request.form["name"].strip()
+        username = request.form["username"].strip()
+        email = request.form["email"].strip()
+        mobile = request.form["mobile"].strip()
+        hostel_type = request.form["hostel_type"]
+        hostel_name = request.form["hostel_name"]
+        password = request.form["password"]
+
+        # -------------------------------
+        # Duplicate Check
+        # -------------------------------
+
+        if Warden.query.filter_by(username=username).first():
+            flash("Username already exists.", "danger")
+            return redirect(url_for("add_warden"))
+
+        if Warden.query.filter_by(email=email).first():
+            flash("Email already exists.", "danger")
+            return redirect(url_for("add_warden"))
+
+        # -------------------------------
+        # Password Hash
+        # -------------------------------
+
+        hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
+
+        # -------------------------------
+        # Save Warden
+        # -------------------------------
+
+        new_warden = Warden(
+
+            name=name,
+
+            username=username,
+
+            email=email,
+
+            mobile=mobile,
+
+            password=hashed_password,
+
+            hostel_type=hostel_type,
+
+            hostel_name=hostel_name
+
+
+        )
+
+        db.session.add(new_warden)
+
+        db.session.commit()
+
+        flash("Warden Added Successfully!", "success")
+
+        return redirect(url_for("add_warden"))
+
+    return render_template("add_warden.html")
+
+
+
+@app.route("/get_hostels/<hostel_type>")
+def get_hostels(hostel_type):
+
+    rooms = Room.query.filter(
+        func.lower(Room.hostel_type) == hostel_type.lower()
+    ).all()
+
+    hostel_names = list({room.hostel_name for room in rooms})
+
+    return jsonify([
+        {"hostel_name": name}
+        for name in hostel_names
+    ])
 
 @app.route("/add_room", methods=["GET", "POST"])
 def add_room():
@@ -838,6 +1171,23 @@ def add_room():
         return redirect("/add_room")
 
     return render_template("add_room.html")
+
+@app.route("/check_rooms")
+def check_rooms():
+
+    rooms = Room.query.all()
+
+    data = []
+
+    for room in rooms:
+        data.append({
+            "room_no": room.room_no,
+            "hostel_type": room.hostel_type,
+            "hostel_name": room.hostel_name
+        })
+
+    return jsonify(data)
+
 
 @app.route("/complaints")
 def complaints():

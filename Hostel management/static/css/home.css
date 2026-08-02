@@ -503,3 +503,15 @@ footer p{
     }
 
 }
+.warden-btn{
+
+    background: #f59e0b;
+    color: white;
+
+}
+
+.warden-btn:hover{
+
+    background: #d97706;
+
+}
