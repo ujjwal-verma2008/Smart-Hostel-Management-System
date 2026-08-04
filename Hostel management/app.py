@@ -4,10 +4,11 @@ from flask import flash
 from werkzeug.utils import secure_filename
 from config import Config
 from database import db
-from models import Admin, Student, Warden, Room, Notice
+from models import Admin, Student, Warden, Room, Notice, Complaint
 from flask_bcrypt import Bcrypt
 from flask import jsonify
 from sqlalchemy import func
+from models import RoomChangeRequest
 
 app = Flask(__name__)
 
@@ -678,6 +679,118 @@ def add_student():
 
     return render_template("add_student.html")
 
+@app.route("/room_change_request", methods=["GET", "POST"])
+def room_change_request():
+
+    # ----------------------------
+    # Student Login Check
+    # ----------------------------
+
+    if "student_id" not in session:
+
+        flash("Please login first.", "warning")
+
+        return redirect(url_for("student_login"))
+
+    # ----------------------------
+    # Get Student
+    # ----------------------------
+
+    student = Student.query.get_or_404(
+        session["student_id"]
+    )
+
+    if request.method == "POST":
+
+        requested_hostel = request.form["requested_hostel"]
+        requested_room = request.form["requested_room"]
+        reason = request.form["reason"]
+
+        # ----------------------------
+        # Check Existing Pending Request
+        # ----------------------------
+
+        existing_request = RoomChangeRequest.query.filter_by(
+            student_id=student.id,
+            status="Pending"
+        ).first()
+
+        if existing_request:
+
+            flash(
+                "You already have a pending room change request.",
+                "warning"
+            )
+
+            return redirect(
+                url_for("room_change_request")
+            )
+
+        # ----------------------------
+        # Save Request
+        # ----------------------------
+
+       
+
+        requested_room_data = Room.query.filter_by(
+            hostel_name=requested_hostel,
+            room_no=requested_room
+        ).first()
+
+        new_request = RoomChangeRequest(
+
+        student_id=student.id,
+
+        current_hostel=student.hostel_name,
+
+        current_room=student.room_no,
+
+        current_room_id=student.room_id,
+
+        requested_hostel=requested_hostel,
+
+        requested_room=requested_room,
+
+        requested_room_id=(
+            requested_room_data.id
+            if requested_room_data
+            else None
+        ),
+
+        reason=reason
+
+    )
+
+        db.session.add(new_request)
+
+        db.session.commit()
+
+        flash(
+            "Room change request submitted successfully.",
+            "success"
+        )
+
+        return redirect(
+            url_for("student_dashboard")
+        )
+
+    # ----------------------------
+    # Load Hostels
+    # ----------------------------
+
+    hostels = db.session.query(
+        Room.hostel_name
+    ).distinct().all()
+
+    return render_template(
+
+        "room_change_request.html",
+
+        student=student,
+
+        hostels=hostels
+
+    )
 
 @app.route("/view_students")
 def view_students():
@@ -1101,6 +1214,44 @@ def add_warden():
 
     return render_template("add_warden.html")
 
+@app.route("/view_room_change_requests")
+def view_room_change_requests():
+
+    # ----------------------------
+    # Warden Login Check
+    # ----------------------------
+
+    if "warden_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    # ----------------------------
+    # Get Warden Hostel
+    # ----------------------------
+
+    hostel_name = session["hostel_name"]
+
+    # ----------------------------
+    # Get Requests
+    # ----------------------------
+
+    requests = RoomChangeRequest.query.filter_by(
+        current_hostel=hostel_name
+    ).order_by(
+        RoomChangeRequest.created_at.desc()
+    ).all()
+
+    return render_template(
+        "view_room_change_requests.html",
+        requests=requests
+    )
 
 
 @app.route("/get_hostels/<hostel_type>")
@@ -1188,10 +1339,395 @@ def check_rooms():
 
     return jsonify(data)
 
+@app.route("/get_rooms/<hostel_name>")
+def get_rooms(hostel_name):
+
+    rooms = Room.query.filter(
+        Room.hostel_name == hostel_name,
+        Room.status == "Available",
+        Room.available > 0
+    ).order_by(Room.room_no).all()
+
+    return jsonify([
+        {
+            "room_no": room.room_no
+        }
+        for room in rooms
+    ])
+
+@app.route("/my_room_requests")
+def my_room_requests():
+
+    # ----------------------------
+    # Student Login Check
+    # ----------------------------
+
+    if "student_id" not in session:
+
+        flash("Please login first.", "warning")
+
+        return redirect(url_for("student_login"))
+
+    # ----------------------------
+    # Get Student Requests
+    # ----------------------------
+
+    requests = RoomChangeRequest.query.filter_by(
+        student_id=session["student_id"]
+    ).order_by(
+        RoomChangeRequest.created_at.desc()
+    ).all()
+
+    return render_template(
+        "my_room_requests.html",
+        requests=requests
+    )
+
 
 @app.route("/complaints")
 def complaints():
     return "<h1>Complaints Page</h1>"
+
+@app.route("/approve_room_request/<int:id>")
+def approve_room_request(id):
+
+    # ----------------------------
+    # Warden Login Check
+    # ----------------------------
+
+    if "warden_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    # ----------------------------
+    # Find Request
+    # ----------------------------
+
+    request_data = RoomChangeRequest.query.get_or_404(id)
+
+    if request_data.status != "Pending":
+
+        flash(
+            "This request has already been processed.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("view_room_change_requests")
+        )
+
+    # ----------------------------
+    # Student
+    # ----------------------------
+
+    student = Student.query.get_or_404(
+        request_data.student_id
+    )
+
+    # ----------------------------
+    # Old Room
+    # ----------------------------
+
+    old_room = Room.query.get(
+        request_data.current_room_id
+    )
+
+    # ----------------------------
+    # New Room
+    # ----------------------------
+
+    new_room = Room.query.get(
+        request_data.requested_room_id
+    )
+
+    if not new_room:
+
+        flash(
+            "Requested room not found.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("view_room_change_requests")
+        )
+
+    # ----------------------------
+    # Room Full Check
+    # ----------------------------
+
+    if new_room.available <= 0:
+
+        flash(
+            "Selected room is already full.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("view_room_change_requests")
+        )
+
+    try:
+
+        # ----------------------------
+        # Old Room Update
+        # ----------------------------
+
+        if old_room:
+
+            old_room.occupied -= 1
+            old_room.available += 1
+
+            if old_room.available > 0:
+                old_room.status = "Available"
+
+        # ----------------------------
+        # New Room Update
+        # ----------------------------
+
+        new_room.occupied += 1
+        new_room.available -= 1
+
+        if new_room.available == 0:
+
+            new_room.status = "Full"
+
+        else:
+
+            new_room.status = "Available"
+
+        # ----------------------------
+        # Student Update
+        # ----------------------------
+
+        student.hostel_name = new_room.hostel_name
+
+        student.hostel_type = new_room.hostel_type
+
+        student.room_no = new_room.room_no
+
+        student.room_id = new_room.id
+
+        # ----------------------------
+        # Request Update
+        # ----------------------------
+
+        request_data.status = "Approved"
+
+        request_data.warden_remark = "Approved by Warden"
+
+        db.session.commit()
+
+        flash(
+            "Room change request approved successfully.",
+            "success"
+        )
+
+    except Exception as e:
+
+        db.session.rollback()
+
+        flash(
+            f"Error : {e}",
+            "danger"
+        )
+
+    return redirect(
+        url_for("view_room_change_requests")
+    )
+
+
+
+@app.route("/reject_room_request/<int:id>")
+def reject_room_request(id):
+
+    if "warden_id" not in session:
+
+        flash("Please login first.", "warning")
+
+        return redirect(url_for("warden_login"))
+
+    request_data = RoomChangeRequest.query.get_or_404(id)
+
+    if request_data.status != "Pending":
+
+        flash("This request has already been processed.", "warning")
+
+        return redirect(url_for("view_room_change_requests"))
+
+    request_data.status = "Rejected"
+
+    request_data.warden_remark = "Rejected by Warden"
+
+    db.session.commit()
+
+    flash(
+        "Room change request rejected.",
+        "success"
+    )
+
+    return redirect(url_for("view_room_change_requests"))
+
+@app.route("/raise_complaint", methods=["GET", "POST"])
+def raise_complaint():
+
+    # ----------------------------
+    # Student Login Check
+    # ----------------------------
+
+    if "student_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+    # ----------------------------
+    # Get Student
+    # ----------------------------
+
+    student = Student.query.get_or_404(
+        session["student_id"]
+    )
+
+    # ----------------------------
+    # Submit Complaint
+    # ----------------------------
+
+    if request.method == "POST":
+
+        category = request.form["category"]
+
+        title = request.form["title"]
+
+        description = request.form["description"]
+
+        priority = request.form["priority"]
+
+        # ----------------------------
+        # Automatic Complaint Routing
+        # ----------------------------
+
+        if category in [
+
+            "Hostel Administration",
+
+            "Security",
+
+            "Other"
+
+        ]:
+
+            assigned_to = "Admin"
+
+        else:
+
+            assigned_to = "Warden"
+
+        # ----------------------------
+        # Save Complaint
+        # ----------------------------
+
+        complaint = Complaint(
+
+            student_id=student.id,
+
+            category=category,
+
+            title=title,
+
+            description=description,
+
+            priority=priority,
+
+            assigned_to=assigned_to
+
+        )
+
+        db.session.add(complaint)
+
+        db.session.commit()
+
+        flash(
+
+            "Complaint submitted successfully.",
+
+            "success"
+
+        )
+
+        return redirect(
+            url_for("my_complaints")
+        )
+
+    # ----------------------------
+    # Load Page
+    # ----------------------------
+
+    return render_template(
+        "raise_complaint.html",
+        student=student
+    )
+
+@app.route("/my_complaints")
+def my_complaints():
+
+    # ----------------------------
+    # Student Login Check
+    # ----------------------------
+
+    if "student_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
+
+    # ----------------------------
+    # Get Student
+    # ----------------------------
+
+    student = Student.query.get_or_404(
+        session["student_id"]
+    )
+
+    # ----------------------------
+    # Get All Complaints
+    # ----------------------------
+
+    complaints = Complaint.query.filter_by(
+        student_id=student.id
+    ).order_by(
+        Complaint.created_at.desc()
+    ).all()
+
+    # ----------------------------
+    # Load Page
+    # ----------------------------
+
+    return render_template(
+
+        "my_complaints.html",
+
+        student=student,
+
+        complaints=complaints
+
+    )
 
 # ---------------- CREATE DATABASE ---------------- #
 

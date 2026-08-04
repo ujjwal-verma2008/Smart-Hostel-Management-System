@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Complaints</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/my_complaints.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= Sidebar ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <img src="{{ url_for('static',
+                    filename='uploads/students/' + student.photo) }}"
+                 class="profile"
+                 alt="Student">
+
+            <h2>{{ student.name }}</h2>
+
+            <p>{{ student.student_id }}</p>
+
+        </div>
+
+        <ul>
+
+            <li>
+
+                <a href="{{ url_for('student_dashboard') }}">
+
+                    <i class="fa-solid fa-house"></i>
+
+                    <span>Dashboard</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="{{ url_for('raise_complaint') }}">
+
+                    <i class="fa-solid fa-circle-plus"></i>
+
+                    <span>Raise Complaint</span>
+
+                </a>
+
+            </li>
+
+            <li class="active">
+
+                <a href="{{ url_for('my_complaints') }}">
+
+                    <i class="fa-solid fa-list-check"></i>
+
+                    <span>My Complaints</span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="{{ url_for('student_logout') }}">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    <span>Logout</span>
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- ================= Main ================= -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <h1>
+
+                <i class="fa-solid fa-list-check"></i>
+
+                My Complaints
+
+            </h1>
+
+            <p>
+
+                Track the status of all your submitted complaints.
+
+            </p>
+
+        </div>
+
+        <!-- Flash Message -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="alert {{ category }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+        {% endwith %}
+
+        <!-- Search -->
+
+        <div class="search-box">
+
+            <input
+
+                type="text"
+
+                id="searchInput"
+
+                placeholder="Search complaint..."
+
+            >
+
+        </div>
+
+        <!-- Complaint Table -->
+
+        <div class="table-container">
+
+            <table id="complaintTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Category</th>
+
+                        <th>Title</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in complaints %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ complaint.complaint_number() }}
+
+                        </td>
+
+                        <td>
+
+                            {{ complaint.category }}
+
+                        </td>
+
+                        <td>
+
+                            {{ complaint.title }}
+
+                        </td>
+
+                        <td>
+
+                            {% if complaint.priority == "High" %}
+
+                            <span class="priority high">
+
+                                <i class="fa-solid fa-circle"></i>
+
+                            {{ complaint.priority }}
+
+                            </span>
+
+                            {% elif complaint.priority == "Medium" %}
+
+                            <span class="priority medium">
+
+                                <i class="fa-solid fa-circle"></i>
+
+                            {{ complaint.priority }}
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="priority low">
+
+                                <i class="fa-solid fa-circle"></i>
+
+                            {{ complaint.priority }}
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if complaint.status == "Pending" %}
+
+                                <span class="status pending">
+
+                                    {{ complaint.status }}
+
+                                </span>
+
+                            {% elif complaint.status == "In Progress" %}
+
+                                <span class="status progress">
+
+                                    {{ complaint.status }}
+
+                                </span>
+
+                            {% elif complaint.status == "Resolved" %}
+
+                                <span class="status resolved">
+
+                                    {{ complaint.status }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status rejected">
+
+                                    {{ complaint.status }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ complaint.created_at.strftime("%d %b %Y") }}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="6">
+
+                            <div class="empty-state">
+
+                                <i class="fa-solid fa-inbox"></i>
+
+                                <h3>No Complaints Found</h3>
+
+                                <p>
+
+                                    You haven't submitted any complaints yet.
+
+                                </p>
+
+                                <a href="{{ url_for('raise_complaint') }}"
+                                   class="raise-btn">
+
+                                    <i class="fa-solid fa-circle-plus"></i>
+
+                                    Raise Complaint
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/my_complaints.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Room Requests</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/my_room_requests.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <h1>
+
+                <i class="fa-solid fa-list-check"></i>
+
+                My Room Change Requests
+
+            </h1>
+
+            <a
+                href="{{ url_for('student_dashboard') }}"
+                class="back-btn">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back
+
+            </a>
+
+        </div>
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+        {% endwith %}
+
+        <!-- Search -->
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by Hostel, Room or Status...">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+        </div>
+
+        <!-- Table -->
+
+        <div class="table-container">
+
+            <table id="requestTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Current Hostel</th>
+
+                        <th>Current Room</th>
+
+                        <th>Requested Hostel</th>
+
+                        <th>Requested Room</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                                    {% if requests %}
+
+                    {% for request in requests %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+
+                        <td>{{ request.current_hostel }}</td>
+
+                        <td>{{ request.current_room }}</td>
+
+                        <td>{{ request.requested_hostel }}</td>
+
+                        <td>{{ request.requested_room }}</td>
+
+                        <td>
+
+                            {% if request.status == "Pending" %}
+
+                                <span class="status pending">
+
+                                    🟡 Pending
+
+                                </span>
+
+                            {% elif request.status == "Approved" %}
+
+                                <span class="status approved">
+
+                                    🟢 Approved
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status rejected">
+
+                                    🔴 Rejected
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ request.created_at.strftime("%d-%m-%Y") }}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="7" class="no-data">
+
+                            <i class="fa-solid fa-circle-info"></i>
+
+                            No Room Change Requests Found
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/my_room_requests.js') }}"></script>
+
+</body>
+
+</html>

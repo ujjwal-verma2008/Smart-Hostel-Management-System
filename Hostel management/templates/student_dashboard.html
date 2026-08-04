@@ -243,6 +243,53 @@
         </div>
 
     </div>
+    <!-- Student Actions -->
+
+    <div class="student-actions">
+
+    <a href="/room_change_request" class="action-card">
+
+        <i class="fa-solid fa-bed"></i>
+
+        <h3>Room Change Request</h3>
+
+        <p>Request to change your hostel room.</p>
+
+    </a>
+
+    <a href="/my_room_requests" class="action-card">
+
+        <i class="fa-solid fa-list-check"></i>
+
+        <h3>My Requests</h3>
+
+        <p>View your room change request status.</p>
+
+    </a>
+
+    <a href="{{ url_for('raise_complaint') }}" class="action-card">
+
+        <i class="fa-solid fa-triangle-exclamation"></i>
+
+        <h3>Raise Complaint</h3>
+
+        <p>Submit your hostel complaint.</p>
+
+    </a>
+
+    <a href="{{ url_for('my_complaints') }}" class="action-card">
+
+        <i class="fa-solid fa-clipboard-list"></i>
+
+        <h3>My Complaints</h3>
+
+        <p>Track your complaint status.</p>
+
+    </a>
+
+    </div>
+
+
 
     <!----- Notice Section------->
     <div class="notice-section">
@@ -274,6 +321,8 @@
         {% endif %}
 
     </div>
+
+    
 
 </div>
 

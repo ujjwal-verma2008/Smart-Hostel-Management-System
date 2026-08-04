@@ -150,6 +150,8 @@ class Student(db.Model):
         db.DateTime,
         default=datetime.utcnow
     )
+
+    
     
 class Notice(db.Model):
     __tablename__ = "notices"
@@ -164,3 +166,200 @@ class Notice(db.Model):
         db.DateTime,
         default=datetime.utcnow
     )
+
+# -------------------------------
+# Room Change Request Model
+# -------------------------------
+
+class RoomChangeRequest(db.Model):
+
+    __tablename__ = "room_change_requests"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("students.id"),
+        nullable=False
+    )
+
+    # Current Details
+
+    current_hostel = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    current_room = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    current_room_id = db.Column(
+        db.Integer,
+        db.ForeignKey("rooms.id"),
+        nullable=True
+    )
+
+    # Requested Details
+
+    requested_hostel = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    requested_room = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    requested_room_id = db.Column(
+        db.Integer,
+        db.ForeignKey("rooms.id"),
+        nullable=True
+    )
+
+    # Reason
+    reason = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    # Status
+    status = db.Column(
+        db.String(20),
+        default="Pending"
+    )
+
+    # Warden Remark
+    warden_remark = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # Request Date
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    # Relationship
+    student = db.relationship(
+        "Student",
+        backref=db.backref(
+            "room_change_requests",
+            cascade="all, delete-orphan"
+        )
+    )
+    
+
+    def __repr__(self):
+        return f"<RoomChangeRequest {self.id}>"
+    
+class Complaint(db.Model):
+
+    __tablename__ = "complaints"
+
+    # ----------------------------
+    # Primary Key
+    # ----------------------------
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    # ----------------------------
+    # Student
+    # ----------------------------
+
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("students.id"),
+        nullable=False
+    )
+
+    student = db.relationship(
+        "Student",
+        backref=db.backref(
+            "complaints",
+            cascade="all, delete-orphan"
+        )
+    )
+
+    # ----------------------------
+    # Complaint Information
+    # ----------------------------
+
+    category = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    title = db.Column(
+        db.String(200),
+        nullable=False
+    )
+
+    description = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    priority = db.Column(
+        db.String(20),
+        default="Medium"
+    )
+
+    # ----------------------------
+    # Complaint Routing
+    # ----------------------------
+
+    assigned_to = db.Column(
+        db.String(20),
+        nullable=False
+    )
+    # Warden / Admin
+
+    # ----------------------------
+    # Status
+    # ----------------------------
+
+    status = db.Column(
+        db.String(30),
+        default="Pending"
+    )
+    # Pending / In Progress / Resolved / Rejected
+
+    # ----------------------------
+    # Remarks
+    # ----------------------------
+
+    warden_remark = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    admin_remark = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # ----------------------------
+    # Date
+    # ----------------------------
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    # ----------------------------
+    # Display
+    # ----------------------------
+
+    def complaint_number(self):
+        return f"CMP-{self.id:04d}"
+
+    def __repr__(self):
+        return f"<Complaint {self.id}>"

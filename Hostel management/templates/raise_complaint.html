@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Raise Complaint</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/raise_complaint.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= Sidebar ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <img src="{{ url_for('static',
+                    filename='uploads/students/' + student.photo) }}"
+                 alt="Student"
+                 class="profile">
+
+            <h2>{{ student.name }}</h2>
+
+            <p>{{ student.student_id }}</p>
+
+        </div>
+
+        <ul>
+
+            <li>
+                <a href="{{ url_for('student_dashboard') }}">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="{{ url_for('raise_complaint') }}">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Raise Complaint</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('my_complaints') }}">
+                    <i class="fa-solid fa-list"></i>
+                    <span>My Complaints</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('student_logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- ================= Main Content ================= -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <h1>
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Raise Complaint
+            </h1>
+
+            <p>
+                Submit your complaint regarding hostel facilities
+                or hostel administration.
+            </p>
+
+        </div>
+
+        <!-- Flash Message -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="alert {{ category }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+        {% endwith %}
+
+        <!-- Complaint Form -->
+
+        <div class="form-card">
+
+            <form method="POST">
+
+                <!-- Category -->
+
+                <div class="form-group">
+
+                    <label>
+
+                        Complaint Category
+
+                    </label>
+
+                    <select
+
+                        name="category"
+                        required>
+
+                        <option value="">
+                            Select Category
+                        </option>
+
+                        <option>
+                            Electricity
+                        </option>
+
+                        <option>
+                            Water Supply
+                        </option>
+
+                        <option>
+                            Cleaning
+                        </option>
+
+                        <option>
+                            Furniture
+                        </option>
+
+                        <option>
+                            Internet
+                        </option>
+
+                        <option>
+                            Hostel Services
+                        </option>
+
+                        <option>
+                            Hostel Administration
+                        </option>
+
+                        <option>
+                            Security
+                        </option>
+
+                        <option>
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Title -->
+
+                <div class="form-group">
+
+                    <label>
+
+                        Complaint Title
+
+                    </label>
+
+                    <input
+
+                        type="text"
+
+                        name="title"
+
+                        placeholder="Enter complaint title"
+
+                        required>
+
+                </div>
+                                <!-- Description -->
+
+                <div class="form-group">
+
+                    <label>
+
+                        Complaint Description
+
+                    </label>
+
+                    <textarea
+                        name="description"
+                        
+                        rows="6"
+                        
+                        maxlength="500"
+                        
+                        placeholder="Describe your complaint in detail..."
+                        
+                        required>
+                    </textarea>
+
+                </div>
+
+                        <!-- Priority -->
+
+                        <div class="form-group">
+
+                        <label>
+
+                            Priority
+
+                        </label>
+
+                        <div class="priority-box">
+
+                            <label class="radio-option">
+
+                            <input
+                                type="radio"
+                                name="priority"
+                                value="Low"
+                                checked>
+
+                            Low
+
+                              </label>
+
+                            <label class="radio-option">
+
+                            <input
+                                type="radio"
+                                name="priority"
+                                value="Medium">
+
+                            Medium
+
+                            </label>
+
+                            <label class="radio-option">
+
+                            <input
+                                type="radio"
+                                name="priority"
+                                value="High">
+
+                            High
+
+                            </label>
+
+                        </div>
+
+                    </div>  
+
+                <!-- Submit Button -->
+
+                <div class="btn-group">
+
+                    <button
+                        type="submit"
+                        class="submit-btn">
+
+                        <i class="fa-solid fa-paper-plane"></i>
+
+                        Submit Complaint
+
+                    </button>
+
+                    <a
+                        href="{{ url_for('student_dashboard') }}"
+                        class="cancel-btn">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Back
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- Complaint Guidelines -->
+
+        <div class="info-card">
+
+            <h3>
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                Complaint Guidelines
+
+            </h3>
+
+            <ul>
+
+                <li>
+                    Select the correct complaint category.
+                </li>
+
+                <li>
+                    Provide a clear and detailed description.
+                </li>
+
+                <li>
+                    Choose the appropriate priority level.
+                </li>
+
+                <li>
+                    Complaints are automatically forwarded to the concerned authority.
+                </li>
+
+                <li>
+                    You can track the complaint status from <strong>My Complaints</strong>.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/raise_complaint.js') }}"></script>
+
+</body>
+
+</html>
