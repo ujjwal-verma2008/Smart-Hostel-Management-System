@@ -311,6 +311,12 @@ class Complaint(db.Model):
         default="Medium"
     )
 
+    complaint_against = db.Column(
+        db.String(30),
+        nullable=False,
+        default="Hostel Facility"
+    )
+
     # ----------------------------
     # Complaint Routing
     # ----------------------------

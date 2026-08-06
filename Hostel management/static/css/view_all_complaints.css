@@ -1,0 +1,820 @@
+/* ===========================================
+   RESET
+=========================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Poppins",sans-serif;
+}
+
+body{
+    background:#f4f7fc;
+    color:#1e293b;
+}
+
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+
+/* ===========================================
+   SIDEBAR
+=========================================== */
+
+.sidebar{
+
+    position:fixed;
+
+    top:0;
+
+    left:0;
+
+    width:280px;
+
+    height:100vh;
+
+    background:#0f172a;
+
+    color:#ffffff;
+
+    overflow-y:auto;
+
+    box-shadow:4px 0 15px rgba(0,0,0,.15);
+
+}
+
+.logo{
+
+    text-align:center;
+
+    padding:30px 20px;
+
+    border-bottom:1px solid rgba(255,255,255,.08);
+
+}
+
+.logo h2{
+
+    font-size:22px;
+
+    margin-bottom:10px;
+
+}
+
+.logo p{
+
+    color:#cbd5e1;
+
+    font-size:14px;
+
+}
+
+
+/* ===========================================
+   SIDEBAR MENU
+=========================================== */
+
+.sidebar ul{
+
+    list-style:none;
+
+    margin-top:25px;
+
+}
+
+.sidebar ul li{
+
+    margin:8px 15px;
+
+}
+
+.sidebar ul li a{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    text-decoration:none;
+
+    color:#ffffff;
+
+    padding:15px 18px;
+
+    border-radius:12px;
+
+    transition:.3s;
+
+    font-size:15px;
+
+}
+
+.sidebar ul li a i{
+
+    width:22px;
+
+    text-align:center;
+
+}
+
+.sidebar ul li a:hover,
+.sidebar ul li.active a{
+
+    background:#2563eb;
+
+}
+
+
+/* ===========================================
+   MAIN CONTENT
+=========================================== */
+
+.main-content{
+
+    flex:1;
+
+    margin-left:280px;
+
+    padding:35px;
+
+}
+
+
+/* ===========================================
+   PAGE HEADER
+=========================================== */
+
+.page-header{
+
+    margin-bottom:30px;
+
+}
+
+.page-header h1{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    font-size:32px;
+
+    color:#0f172a;
+
+    margin-bottom:10px;
+
+}
+
+.page-header h1 i{
+
+    color:#2563eb;
+
+}
+
+.page-header p{
+
+    color:#64748b;
+
+    font-size:15px;
+
+}
+
+
+/* ===========================================
+   ALERT
+=========================================== */
+
+.alert{
+
+    padding:15px 20px;
+
+    border-radius:10px;
+
+    margin-bottom:20px;
+
+    font-weight:500;
+
+}
+
+.alert.success{
+
+    background:#dcfce7;
+
+    color:#166534;
+
+}
+
+.alert.warning{
+
+    background:#fef3c7;
+
+    color:#92400e;
+
+}
+
+.alert.danger{
+
+    background:#fee2e2;
+
+    color:#991b1b;
+
+}
+
+
+/* ===========================================
+   SEARCH BOX
+=========================================== */
+
+.search-box{
+
+    margin-bottom:25px;
+
+}
+
+.search-box input{
+
+    width:100%;
+
+    padding:14px 18px;
+
+    border:1px solid #d1d5db;
+
+    border-radius:12px;
+
+    background:#ffffff;
+
+    outline:none;
+
+    font-size:15px;
+
+    transition:.3s;
+
+}
+
+.search-box input:focus{
+
+    border-color:#2563eb;
+
+    box-shadow:0 0 0 4px rgba(37,99,235,.15);
+
+}
+/* ===========================================
+   TABLE CONTAINER
+=========================================== */
+
+.table-container{
+
+    background:#ffffff;
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+    overflow-x:auto;
+
+}
+
+
+/* ===========================================
+   TABLE
+=========================================== */
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+thead{
+
+    background:#2563eb;
+
+}
+
+thead th{
+
+    color:#ffffff;
+
+    padding:18px;
+
+    text-align:left;
+
+    font-size:15px;
+
+    font-weight:600;
+
+}
+
+tbody td{
+
+    padding:18px;
+
+    border-bottom:1px solid #e5e7eb;
+
+    color:#334155;
+
+    font-size:14px;
+
+    vertical-align:middle;
+
+}
+
+tbody tr{
+
+    transition:.3s;
+
+}
+
+tbody tr:hover{
+
+    background:#f8fafc;
+
+}
+
+tbody td:first-child{
+
+    font-weight:600;
+
+    color:#2563eb;
+
+}
+
+
+/* ===========================================
+   PRIORITY BADGES
+=========================================== */
+
+.priority{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:8px;
+
+    min-width:95px;
+
+    padding:8px 14px;
+
+    border-radius:25px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.priority i{
+
+    font-size:10px;
+
+}
+
+.priority.high{
+
+    background:#fee2e2;
+
+    color:#b91c1c;
+
+}
+
+.priority.medium{
+
+    background:#fef3c7;
+
+    color:#b45309;
+
+}
+
+.priority.low{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+}
+
+
+/* ===========================================
+   STATUS BADGES
+=========================================== */
+
+.status{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:8px;
+
+    min-width:125px;
+
+    padding:8px 14px;
+
+    border-radius:25px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.status.pending{
+
+    background:#fef3c7;
+
+    color:#b45309;
+
+}
+
+.status.progress{
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+}
+
+.status.resolved{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+}
+
+.status.rejected{
+
+    background:#fee2e2;
+
+    color:#b91c1c;
+
+}
+
+
+/* ===========================================
+   ASSIGNED TO BADGES
+=========================================== */
+
+.assigned{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:8px;
+
+    min-width:110px;
+
+    padding:8px 14px;
+
+    border-radius:25px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.assigned.admin{
+
+    background:#ede9fe;
+
+    color:#6d28d9;
+
+}
+
+.assigned.warden{
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+}
+
+
+/* ===========================================
+   VIEW BUTTON
+=========================================== */
+
+.view-btn{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:8px;
+
+    padding:10px 18px;
+
+    background:#2563eb;
+
+    color:#ffffff;
+
+    text-decoration:none;
+
+    border-radius:10px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.view-btn:hover{
+
+    background:#1d4ed8;
+
+    transform:translateY(-2px);
+
+}
+
+
+/* ===========================================
+   TABLE SCROLLBAR
+=========================================== */
+
+.table-container::-webkit-scrollbar{
+
+    height:8px;
+
+}
+
+.table-container::-webkit-scrollbar-thumb{
+
+    background:#2563eb;
+
+    border-radius:20px;
+
+}
+
+.table-container::-webkit-scrollbar-track{
+
+    background:#e2e8f0;
+
+}
+/* ===========================================
+   EMPTY STATE
+=========================================== */
+
+.empty-state{
+
+    text-align:center;
+
+    padding:60px 20px;
+
+}
+
+.empty-state i{
+
+    font-size:65px;
+
+    color:#94a3b8;
+
+    margin-bottom:20px;
+
+}
+
+.empty-state h3{
+
+    font-size:24px;
+
+    color:#1e293b;
+
+    margin-bottom:10px;
+
+}
+
+.empty-state p{
+
+    color:#64748b;
+
+    font-size:15px;
+
+}
+
+
+/* ===========================================
+   TABLE ANIMATION
+=========================================== */
+
+.table-container{
+
+    animation:fadeUp .5s ease;
+
+}
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(20px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+
+/* ===========================================
+   SIDEBAR SCROLLBAR
+=========================================== */
+
+.sidebar::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+.sidebar::-webkit-scrollbar-thumb{
+
+    background:#3b82f6;
+
+    border-radius:20px;
+
+}
+
+.sidebar::-webkit-scrollbar-track{
+
+    background:#0f172a;
+
+}
+
+
+/* ===========================================
+   RESPONSIVE DESIGN
+=========================================== */
+
+@media (max-width:992px){
+
+    .sidebar{
+
+        width:90px;
+
+    }
+
+    .logo h2,
+    .logo p{
+
+        display:none;
+
+    }
+
+    .sidebar ul li a{
+
+        justify-content:center;
+
+        font-size:0;
+
+        padding:16px;
+
+    }
+
+    .sidebar ul li a i{
+
+        font-size:20px;
+
+        margin:0;
+
+    }
+
+    .main-content{
+
+        margin-left:90px;
+
+        padding:25px;
+
+    }
+
+}
+
+@media (max-width:768px){
+
+    .page-header h1{
+
+        font-size:28px;
+
+    }
+
+    .table-container{
+
+        overflow-x:auto;
+
+    }
+
+    table{
+
+        min-width:1100px;
+
+    }
+
+}
+
+@media (max-width:480px){
+
+    .main-content{
+
+        padding:18px;
+
+    }
+
+    .page-header h1{
+
+        font-size:24px;
+
+    }
+
+    .page-header p{
+
+        font-size:14px;
+
+    }
+
+    .search-box input{
+
+        padding:12px 14px;
+
+        font-size:14px;
+
+    }
+
+}
+
+
+/* ===========================================
+   SMOOTH TRANSITIONS
+=========================================== */
+
+a,
+button,
+input{
+
+    transition:all .3s ease;
+
+}
+
+/* ===========================
+   COMPLAINT AGAINST BADGE
+=========================== */
+
+.against{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    padding:8px 14px;
+
+    border-radius:25px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.against.facility{
+
+    background:#dbeafe;
+
+    color:#1d4ed8;
+
+}
+
+.against.warden{
+
+    background:#fee2e2;
+
+    color:#b91c1c;
+
+}

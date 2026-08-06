@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Complaint Details</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/complaint_details.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>
+
+                <i class="fa-solid fa-user-shield"></i>
+
+                Warden Panel
+
+            </h2>
+
+            <p>{{ warden.name }}</p>
+
+        </div>
+
+        <ul>
+
+            <li>
+
+                <a href="{{ url_for('warden_dashboard') }}">
+
+                    <i class="fa-solid fa-house"></i>
+
+                    Dashboard
+
+                </a>
+
+            </li>
+
+            <li class="active">
+
+                <a href="{{ url_for('view_complaints') }}">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    View Complaints
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a href="{{ url_for('warden_logout') }}">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Logout
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <h1>
+
+                <i class="fa-solid fa-file-circle-exclamation"></i>
+
+                Complaint Details
+
+            </h1>
+
+            <p>
+
+                Review complaint and update its status.
+
+            </p>
+
+        </div>
+
+        <div class="details-card">
+
+            <table>
+
+                <tr>
+
+                    <th>Complaint ID</th>
+
+                    <td>{{ complaint.complaint_number() }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Student Name</th>
+
+                    <td>{{ complaint.student.name }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Student ID</th>
+
+                    <td>{{ complaint.student.student_id }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Hostel</th>
+
+                    <td>{{ complaint.student.hostel_name }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Room</th>
+
+                    <td>{{ complaint.student.room_no }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Category</th>
+
+                    <td>{{ complaint.category }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Priority</th>
+
+                    <td>{{ complaint.priority }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Status</th>
+
+                    <td>{{ complaint.status }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Date</th>
+
+                    <td>
+
+                        {{ complaint.created_at.strftime("%d %b %Y") }}
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Title</th>
+
+                    <td>
+
+                        {{ complaint.title }}
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Description</th>
+
+                    <td>
+
+                        {{ complaint.description }}
+
+                    </td>
+
+                </tr>
+                                <!-- Warden Remark -->
+
+                <tr>
+
+                    <th>Warden Remark</th>
+
+                    <td>
+
+                        <form action="{{ url_for('update_complaint_status',
+                                                 id=complaint.id) }}"
+                              method="POST">
+
+                            <textarea
+                                name="warden_remark"
+                                rows="5"
+                                placeholder="Write your remark...">{{ complaint.warden_remark or "" }}</textarea>
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+            <!-- Action Buttons -->
+
+            <div class="button-group">
+
+                <button
+                    type="submit"
+                    name="status"
+                    value="In Progress"
+                    class="progress-btn">
+
+                    <i class="fa-solid fa-spinner"></i>
+
+                    In Progress
+
+                </button>
+
+                <button
+                    type="submit"
+                    name="status"
+                    value="Resolved"
+                    class="resolve-btn">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Resolve
+
+                </button>
+
+                <button
+                    type="submit"
+                    name="status"
+                    value="Rejected"
+                    class="reject-btn">
+
+                    <i class="fa-solid fa-circle-xmark"></i>
+
+                    Reject
+
+                </button>
+
+                <a href="{{ url_for('view_complaints') }}"
+                   class="back-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back
+
+                </a>
+
+            </div>
+
+                    </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static',
+filename='js/complaint_details.js') }}"></script>
+
+</body>
+
+</html>

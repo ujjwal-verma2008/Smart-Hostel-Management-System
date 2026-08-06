@@ -563,6 +563,221 @@ def warden_logout():
         url_for("warden_login")
     )
 
+@app.route("/view_complaints")
+def view_complaints():
+
+    # ----------------------------
+    # Warden Login Check
+    # ----------------------------
+
+    if "warden_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    # ----------------------------
+    # Get Warden
+    # ----------------------------
+
+    warden = Warden.query.get_or_404(
+        session["warden_id"]
+    )
+
+    # ----------------------------
+    # Get Complaints
+    # ----------------------------
+
+    complaints = (
+        Complaint.query
+        .join(Student)
+        .filter(
+            Student.hostel_name == warden.hostel_name,
+            Complaint.assigned_to == "Warden",
+            Complaint.complaint_against == "Hostel Facility"
+        )
+        .order_by(
+            Complaint.created_at.desc()
+        )
+        .all()
+    )
+
+    # ----------------------------
+    # Load Page
+    # ----------------------------
+
+    return render_template(
+
+        "view_complaints.html",
+
+        warden=warden,
+
+        complaints=complaints
+
+    )
+
+@app.route("/view_complaint/<int:id>")
+def view_complaint(id):
+
+    # ----------------------------
+    # Warden Login Check
+    # ----------------------------
+
+    if "warden_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    # ----------------------------
+    # Get Warden
+    # ----------------------------
+
+    warden = Warden.query.get_or_404(
+        session["warden_id"]
+    )
+
+    # ----------------------------
+    # Get Complaint
+    # ----------------------------
+
+    complaint = Complaint.query.get_or_404(id)
+
+    # ----------------------------
+    # Security Check
+    # ----------------------------
+
+    if (
+
+        complaint.assigned_to != "Warden"
+
+        or
+
+        complaint.student.hostel_name != warden.hostel_name
+
+    ):
+
+        flash(
+
+            "You are not authorized to view this complaint.",
+
+            "danger"
+
+        )
+
+        return redirect(
+            url_for("view_complaints")
+        )
+
+    # ----------------------------
+    # Load Page
+    # ----------------------------
+
+    return render_template(
+
+        "complaint_details.html",
+
+        warden=warden,
+
+        complaint=complaint
+
+    )
+
+@app.route(
+    "/update_complaint_status/<int:id>",
+    methods=["POST"]
+)
+def update_complaint_status(id):
+
+    # ----------------------------
+    # Warden Login Check
+    # ----------------------------
+
+    if "warden_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    # ----------------------------
+    # Get Warden
+    # ----------------------------
+
+    warden = Warden.query.get_or_404(
+        session["warden_id"]
+    )
+
+    # ----------------------------
+    # Get Complaint
+    # ----------------------------
+
+    complaint = Complaint.query.get_or_404(id)
+
+    # ----------------------------
+    # Security Check
+    # ----------------------------
+
+    if (
+
+        complaint.assigned_to != "Warden"
+
+        or
+
+        complaint.student.hostel_name != warden.hostel_name
+
+    ):
+
+        flash(
+            "Unauthorized access.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("view_complaints")
+        )
+
+    # ----------------------------
+    # Update Complaint
+    # ----------------------------
+
+    complaint.status = request.form["status"]
+
+    complaint.warden_remark = request.form[
+        "warden_remark"
+    ]
+
+    db.session.commit()
+
+    flash(
+
+        "Complaint updated successfully.",
+
+        "success"
+
+    )
+
+    return redirect(
+        url_for(
+            "view_complaint",
+            id=complaint.id
+        )
+    )
+
 
 @app.route("/add_student", methods=["GET", "POST"])
 def add_student():
@@ -1606,6 +1821,8 @@ def raise_complaint():
 
     if request.method == "POST":
 
+        complaint_against = request.form["complaint_against"]
+
         category = request.form["category"]
 
         title = request.form["title"]
@@ -1614,19 +1831,12 @@ def raise_complaint():
 
         priority = request.form["priority"]
 
+
         # ----------------------------
-        # Automatic Complaint Routing
+        # Decide Complaint Assignment
         # ----------------------------
 
-        if category in [
-
-            "Hostel Administration",
-
-            "Security",
-
-            "Other"
-
-        ]:
+        if complaint_against == "Warden":
 
             assigned_to = "Admin"
 
@@ -1634,23 +1844,26 @@ def raise_complaint():
 
             assigned_to = "Warden"
 
+
         # ----------------------------
         # Save Complaint
         # ----------------------------
 
         complaint = Complaint(
 
-            student_id=student.id,
+        student_id=student.id,
 
-            category=category,
+        complaint_against=complaint_against,
 
-            title=title,
+        category=category,
 
-            description=description,
+        title=title,
 
-            priority=priority,
+        description=description,
 
-            assigned_to=assigned_to
+        priority=priority,
+
+        assigned_to=assigned_to,
 
         )
 
@@ -1729,6 +1942,168 @@ def my_complaints():
 
     )
 
+@app.route("/view_all_complaints")
+def view_all_complaints():
+
+    # ------------------------------------
+    # Admin Login Check
+    # ------------------------------------
+
+    if "admin_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("admin_login")
+        )
+
+    # ------------------------------------
+    # Get Admin
+    # ------------------------------------
+
+    admin = Admin.query.get_or_404(
+        session["admin_id"]
+    )
+
+    # ------------------------------------
+    # Get All Complaints
+    # ------------------------------------
+
+    complaints = (
+
+        Complaint.query
+
+        .join(Student)
+
+        .order_by(
+
+            Complaint.created_at.desc()
+
+        )
+
+        .all()
+
+    )
+
+    # ------------------------------------
+    # Load Page
+    # ------------------------------------
+
+    return render_template(
+
+        "view_all_complaints.html",
+
+        admin=admin,
+
+        complaints=complaints
+
+    )
+
+@app.route("/admin_complaint_details/<int:id>")
+def admin_complaint_details(id):
+
+    # ------------------------------------
+    # Admin Login Check
+    # ------------------------------------
+
+    if "admin_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("admin_login")
+        )
+
+    # ------------------------------------
+    # Get Admin
+    # ------------------------------------
+
+    admin = Admin.query.get_or_404(
+        session["admin_id"]
+    )
+
+    # ------------------------------------
+    # Get Complaint
+    # ------------------------------------
+
+    complaint = Complaint.query.get_or_404(id)
+
+    # ------------------------------------
+    # Load Page
+    # ------------------------------------
+
+    return render_template(
+
+        "admin_complaint_details.html",
+
+        admin=admin,
+
+        complaint=complaint
+
+    )
+
+@app.route(
+    "/update_admin_complaint/<int:id>",
+    methods=["POST"]
+)
+def update_admin_complaint(id):
+
+    # ------------------------------------
+    # Admin Login Check
+    # ------------------------------------
+
+    if "admin_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("admin_login")
+        )
+
+    # ------------------------------------
+    # Get Complaint
+    # ------------------------------------
+
+    complaint = Complaint.query.get_or_404(id)
+
+    # ------------------------------------
+    # Update Complaint
+    # ------------------------------------
+
+    complaint.status = request.form["status"]
+
+    complaint.admin_remark = request.form[
+        "admin_remark"
+    ]
+
+    db.session.commit()
+
+    flash(
+        "Complaint updated successfully.",
+        "success"
+    )
+
+    return redirect(
+
+        url_for(
+
+            "admin_complaint_details",
+
+            id=complaint.id
+
+        )
+
+    )
+
 # ---------------- CREATE DATABASE ---------------- #
 
 if __name__ == "__main__":
@@ -1751,4 +2126,6 @@ if __name__ == "__main__":
             print("✅ Default Admin Created")
 
     app.run(debug=True)
+
+
 
