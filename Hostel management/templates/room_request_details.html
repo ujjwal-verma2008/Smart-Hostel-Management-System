@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Room Change Request Details</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/room_request_details.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🏠 Room Change Request Details</h1>
+
+    <div class="card">
+
+        <h2>Student Information</h2>
+
+        <p><strong>Name :</strong> {{ request.student.name }}</p>
+
+        <p><strong>Student ID :</strong> {{ request.student.student_id }}</p>
+
+        <p><strong>Current Hostel :</strong> {{ request.current_hostel }}</p>
+
+        <p><strong>Current Room :</strong> {{ request.current_room }}</p>
+
+        <hr>
+
+        <h2>Requested Room</h2>
+
+        <p><strong>Requested Hostel :</strong> {{ request.requested_hostel }}</p>
+
+        <p><strong>Requested Room :</strong> {{ request.requested_room }}</p>
+
+        <hr>
+
+        <h2>Reason</h2>
+
+        <p>{{ request.reason }}</p>
+
+        <hr>
+
+        <h2>Status</h2>
+
+        <p>
+            <span class="status">
+                {{ request.status }}
+             </span>
+        </p>
+
+        <br>
+
+        {% if request.status == "Pending" %}
+
+        <a href="{{ url_for('approve_room_request', id=request.id) }}"
+           class="approve">
+            ✔ Approve
+        </a>
+
+        <a href="{{ url_for('reject_room_request', id=request.id) }}"
+           class="reject">
+            ✖ Reject
+        </a>
+
+        {% endif %}
+
+        <br><br>
+
+        <a href="{{ url_for('view_room_change_requests') }}"
+           class="back">
+            ← Back
+        </a>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/room_request_details.js') }}"></script>
+</body>
+</html>

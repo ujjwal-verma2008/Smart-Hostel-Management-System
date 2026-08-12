@@ -15,6 +15,8 @@ class Warden(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
+    photo = db.Column(db.String(255))
+
     name = db.Column(
         db.String(100),
         nullable=False
@@ -69,8 +71,9 @@ class Room(db.Model):
 
     room_no = db.Column(db.String(20), unique=True, nullable=False)
 
-    hostel_type = db.Column(db.String(20), nullable=False)
-    hostel_name = db.Column(db.String(50), nullable=False)
+    hostel_type = db.Column(db.String(20), nullable=True)
+
+    hostel_name = db.Column(db.String(50), nullable=True)
 
     floor = db.Column(db.String(10), nullable=False)
 
@@ -118,9 +121,9 @@ class Student(db.Model):
 
     gender = db.Column(db.String(10), nullable=False)
 
-    hostel_type = db.Column(db.String(20), nullable=False)
+    hostel_type = db.Column(db.String(20), nullable=True)
 
-    hostel_name = db.Column(db.String(50), nullable=False)
+    hostel_name = db.Column(db.String(50), nullable=True)
 
     photo = db.Column(db.String(255))
 

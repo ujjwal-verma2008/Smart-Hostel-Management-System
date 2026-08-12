@@ -851,3 +851,18 @@ body{
     }
 
 }
+.request-table thead tr {
+    background: #2f63e0;
+}
+
+.request-table thead th {
+    background: #2f63e0;
+    color: white;
+}
+
+.request-table thead:hover,
+.request-table thead tr:hover,
+.request-table thead th:hover {
+    background: #2f63e0 !important;
+    color: white !important;
+}

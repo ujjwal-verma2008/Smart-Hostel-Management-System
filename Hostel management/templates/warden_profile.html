@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Warden Profile</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/warden_profile.css') }}">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="top-bar">
+
+        <h1>
+            <i class="fa-solid fa-id-card"></i>
+            Warden Profile
+        </h1>
+
+        <a href="{{ url_for('warden_dashboard') }}" class="back-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+    <!-- Profile Card -->
+
+    <div class="profile-card">
+
+        <div class="profile-photo">
+
+            {% if warden.photo %}
+
+            <img src="{{ url_for('static', filename='uploads/wardens/' + warden.photo) }}">
+
+            {% else %}
+
+            <img src="{{ url_for('static', filename='images/default_user.png') }}">
+
+            {% endif %}
+
+        </div>
+
+        <h2>{{ warden.name }}</h2>
+
+        <p class="designation">
+
+            <i class="fa-solid fa-user-shield"></i>
+
+            Hostel Warden
+
+        </p>
+
+        <p class="hostel">
+
+            {{ warden.hostel_name }} |
+            {{ warden.hostel_type }}
+
+        </p>
+
+    </div>
+
+    <!-- Information -->
+
+    <div class="info-grid">
+
+        <!-- Personal -->
+
+        <div class="info-card">
+
+            <h3>
+
+                <i class="fa-solid fa-user"></i>
+
+                Personal Details
+
+            </h3>
+
+            <hr>
+
+            <div class="row">
+
+                <span>Name</span>
+
+                <strong>{{ warden.name }}</strong>
+
+            </div>
+
+            <div class="row">
+
+                <span>Username</span>
+
+                <strong>{{ warden.username }}</strong>
+
+            </div>
+
+            <div class="row">
+
+                <span>Email</span>
+
+                <strong>{{ warden.email }}</strong>
+
+            </div>
+
+            <div class="row">
+
+                <span>Mobile</span>
+
+                <strong>{{ warden.mobile }}</strong>
+
+            </div>
+
+        </div>
+
+        <!-- Hostel -->
+
+        <div class="info-card">
+
+            <h3>
+
+                <i class="fa-solid fa-building"></i>
+
+                Hostel Details
+
+            </h3>
+
+            <hr>
+
+            <div class="row">
+
+                <span>Hostel Name</span>
+
+                <strong>{{ warden.hostel_name }}</strong>
+
+            </div>
+
+            <div class="row">
+
+                <span>Hostel Type</span>
+
+                <strong>{{ warden.hostel_type }}</strong>
+
+            </div>
+
+            <div class="row">
+
+                <span>Total Rooms</span>
+
+                <strong>{{ total_rooms }}</strong>
+
+            </div>
+
+            <div class="row">
+
+                <span>Total Students</span>
+
+                <strong>{{ total_students }}</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Security -->
+
+    <div class="security-card">
+
+        <h3>
+
+            <i class="fa-solid fa-lock"></i>
+
+            Security
+
+        </h3>
+
+        <p>
+
+            For security reasons you can change your account password anytime.
+
+        </p>
+
+        <a href="{{ url_for('warden_change_password') }}"
+            class="password-btn">
+
+            <i class="fa-solid fa-key"></i>
+            
+            Change Password
+
+        </a>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/warden_profile.js') }}"></script>
+
+</body>
+
+</html>

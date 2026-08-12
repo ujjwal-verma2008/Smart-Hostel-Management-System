@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Warden Students</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/warden_students.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>
+            <i class="fa-solid fa-users"></i>
+            Students - {{ hostel_name }}
+        </h1>
+
+        <a href="{{ url_for('warden_dashboard') }}"
+           class="back-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Dashboard
+
+        </a>
+
+    </div>
+
+    <div class="search-box">
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search Student Name or Student ID">
+
+    </div>
+
+    <table id="studentTable">
+
+        <thead>
+
+        <tr>
+
+            <th>Photo</th>
+
+            <th>Student ID</th>
+
+            <th>Name</th>
+
+            <th>Course</th>
+
+            <th>Year</th>
+
+            <th>Room</th>
+
+            <th>Action</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for student in students %}
+
+        <tr>
+
+            <td>
+
+                {% if student.photo %}
+
+                <img src="{{ url_for('static', filename='uploads/students/' + student.photo) }}"
+                    class="student-photo">
+
+                {% else %}
+
+                <img src="{{ url_for('static', filename='images/default_user.png') }}"
+                    class="student-photo">
+
+                {% endif %}
+
+            </td>
+
+            <td>{{ student.student_id }}</td>
+
+            <td>{{ student.name }}</td>
+
+            <td>{{ student.course }}</td>
+
+            <td>{{ student.year }}</td>
+
+            <td>{{ student.room_no }}</td>
+
+            <td>
+                <a href="{{ url_for('student_details', id=student.id) }}"
+                  class="view-btn">
+                   <i class="fa-solid fa-eye"></i>
+                </a>
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/warden_students.js') }}"></script>
+
+</body>
+
+</html>

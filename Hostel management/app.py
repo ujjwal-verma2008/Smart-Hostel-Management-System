@@ -36,6 +36,8 @@ WARDEN_UPLOAD_FOLDER = os.path.join(
     "wardens"
 )
 
+os.makedirs(WARDEN_UPLOAD_FOLDER, exist_ok=True)
+
 
 # ---------------- HOME PAGE ---------------- #
 
@@ -219,6 +221,8 @@ def change_password():
         return redirect("/student_dashboard")
 
     return render_template("change_password.html")
+
+
 # ---------------- BOYS PAGE ---------------- #
 
 @app.route("/boys")
@@ -392,9 +396,23 @@ def warden_dashboard():
     # Temporary (Room Change Module)
     # -------------------------------
 
-    pending_requests = 0
+    # -------------------------------
+    # Pending Room Change Requests
+    # -------------------------------
 
-    pending_students = []
+    pending_requests = RoomChangeRequest.query.filter_by(
+        current_hostel=hostel_name,
+        status="Pending"
+    ).count()
+
+    pending_students = RoomChangeRequest.query.filter_by(
+        current_hostel=hostel_name,
+        status="Pending"
+    ).order_by(
+        RoomChangeRequest.created_at.desc()
+    ).limit(5).all()
+
+
 
     # -------------------------------
     # Latest Notices
@@ -427,6 +445,76 @@ def warden_dashboard():
         notices=notices
 
     )
+
+@app.route("/warden_change_password", methods=["GET", "POST"])
+def warden_change_password():
+
+    if "warden_id" not in session:
+        return redirect("/warden_login")
+
+    warden = Warden.query.get(session["warden_id"])
+
+    if request.method == "POST":
+
+        old_password = request.form["old_password"]
+
+        new_password = request.form["new_password"]
+
+        confirm_password = request.form["confirm_password"]
+
+        # Old Password Check
+
+        if not bcrypt.check_password_hash(
+            warden.password,
+            old_password
+        ):
+
+            flash(
+                "Old Password is incorrect.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("warden_change_password")
+            )
+
+        # New Password Match
+
+        if new_password != confirm_password:
+
+            flash(
+                "New Password and Confirm Password do not match.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("warden_change_password")
+            )
+
+        # Hash Password
+
+        hashed_password = bcrypt.generate_password_hash(
+            new_password
+        ).decode("utf-8")
+
+        warden.password = hashed_password
+
+        db.session.commit()
+
+        flash(
+            "Password changed successfully!",
+            "success"
+        )
+
+        return redirect(
+            url_for("warden_profile")
+        )
+
+    return render_template(
+        "warden_change_password.html"
+    )
+
+
 
 @app.route("/view_warden")
 def view_warden():
@@ -778,6 +866,82 @@ def update_complaint_status(id):
         )
     )
 
+# ==========================================
+# Warden - View Students
+# ==========================================
+
+@app.route("/warden_students")
+def warden_students():
+
+    # -------------------------------
+    # Check Login
+    # -------------------------------
+
+    if "warden_id" not in session:
+
+        flash("Please login first.", "warning")
+        return redirect(url_for("warden_login"))
+
+    # -------------------------------
+    # Warden Hostel
+    # -------------------------------
+
+    hostel_name = session.get("hostel_name")
+
+    # -------------------------------
+    # Students of Same Hostel
+    # -------------------------------
+
+    students = Student.query.filter_by(
+        hostel_name=hostel_name
+    ).order_by(
+        Student.name
+    ).all()
+
+    # -------------------------------
+    # Page
+    # -------------------------------
+
+    return render_template(
+
+        "warden_students.html",
+
+        students=students,
+
+        hostel_name=hostel_name
+
+    )
+
+@app.route("/warden_rooms")
+def warden_rooms():
+
+    if "warden_id" not in session:
+        flash("Please login first.", "warning")
+        return redirect("/warden_login")
+
+    hostel_name = session.get("hostel_name")
+
+    rooms = Room.query.filter_by(
+        hostel_name=hostel_name
+    ).order_by(Room.room_no.asc()).all()
+
+    for room in rooms:
+
+        room.current_occupied = len(room.students)
+
+        room.current_available = room.capacity - room.current_occupied
+
+        if room.current_available <= 0:
+            room.current_status = "Full"
+        else:
+            room.current_status = "Available"
+
+    return render_template(
+        "warden_rooms.html",
+        rooms=rooms,
+        hostel_name=hostel_name
+    )
+
 
 @app.route("/add_student", methods=["GET", "POST"])
 def add_student():
@@ -799,9 +963,7 @@ def add_student():
         branch = request.form["branch"]
         year = request.form["year"]
 
-        hostel_type = request.form["hostel_type"]
-        hostel_name = request.form["hostel_name"]
-        room_no = request.form["room_number"]
+
 
         parent_name = request.form["parent_name"]
         parent_mobile = request.form["parent_mobile"]
@@ -869,9 +1031,7 @@ def add_student():
             branch=branch,
             year=year,
 
-            hostel_type=hostel_type,
-            hostel_name=hostel_name,
-            room_no=room_no,
+
 
             parent_name=parent_name,
             parent_mobile=parent_mobile,
@@ -1007,6 +1167,21 @@ def room_change_request():
 
     )
 
+@app.route("/room_request_details/<int:id>")
+def room_request_details(id):
+
+    if "warden_id" not in session:
+        return redirect(url_for("warden_login"))
+
+    request_data = RoomChangeRequest.query.get_or_404(id)
+
+    return render_template(
+        "room_request_details.html",
+        request=request_data
+    )
+
+
+
 @app.route("/view_students")
 def view_students():
 
@@ -1046,6 +1221,59 @@ def delete_student(id):
     flash("Student deleted successfully!", "success")
 
     return redirect("/view_students")
+
+@app.route("/student_details/<int:id>")
+def student_details(id):
+
+    # ----------------------------
+    # Warden Login Check
+    # ----------------------------
+
+    if "warden_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    # ----------------------------
+    # Get Student
+    # ----------------------------
+
+    student = Student.query.get_or_404(id)
+
+    # ----------------------------
+    # Security
+    # Warden can only view students
+    # of his own hostel
+    # ----------------------------
+
+    if student.hostel_name != session.get("hostel_name"):
+
+        flash(
+            "Access Denied.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("warden_students")
+        )
+
+    # ----------------------------
+    # Open Details Page
+    # ----------------------------
+
+    return render_template(
+
+        "student_details.html",
+
+        student=student
+
+    )
 
 @app.route("/edit_student/<int:id>", methods=["GET", "POST"])
 def edit_student(id):
@@ -1125,9 +1353,15 @@ def edit_student(id):
 @app.route("/view_rooms")
 def view_rooms():
 
+    # ----------------------------
+    # Admin Login Check
+    # ----------------------------
     if "admin_id" not in session:
         return redirect("/login")
 
+    # ----------------------------
+    # Hostel Filter
+    # ----------------------------
     selected_hostel = request.args.get("hostel")
 
     if selected_hostel:
@@ -1137,7 +1371,9 @@ def view_rooms():
     else:
         rooms = Room.query.all()
 
-    # Hostel Names
+    # ----------------------------
+    # Hostel Statistics
+    # ----------------------------
     hostel_names = db.session.query(
         Room.hostel_name
     ).distinct().all()
@@ -1152,84 +1388,101 @@ def view_rooms():
             hostel_name=hostel_name
         ).all()
 
-        total_rooms = len(hostel_rooms)
+        total = len(hostel_rooms)
 
-        available_rooms = len([
+        available = len([
             room for room in hostel_rooms
             if room.status == "Available"
         ])
 
-        full_rooms = len([
+        full = len([
             room for room in hostel_rooms
             if room.status == "Full"
         ])
 
-        maintenance_rooms = len([
+        maintenance = len([
             room for room in hostel_rooms
             if room.status == "Maintenance"
         ])
-        occupied_rooms = len([
+
+        occupied = len([
             room for room in hostel_rooms
             if room.occupied > 0
         ])
+
         percent = 0
-        if total_rooms > 0:
+
+        if total > 0:
+
             percent = int(
-            (occupied_rooms / total_rooms) * 100
-        )
+                (occupied / total) * 100
+            )
 
         hostel_stats.append({
 
             "name": hostel_name,
 
-            "total": total_rooms,
+            "total": total,
 
-            "available": available_rooms,
+            "available": available,
 
-            "full": full_rooms,
+            "full": full,
 
-            "maintenance": maintenance_rooms,
+            "maintenance": maintenance,
 
             "percent": percent
 
         })
 
-        total_rooms = len(rooms)
+    # ----------------------------
+    # Overall Statistics
+    # ----------------------------
+    total_rooms = len(rooms)
 
-        available_count = len([
-            room for room in rooms
-            if room.status == "Available"
-        ])
+    available_count = len([
+        room for room in rooms
+        if room.status == "Available"
+    ])
 
-        full_count = len([
-            room for room in rooms
-            if room.status == "Full"
-        ])
+    full_count = len([
+        room for room in rooms
+        if room.status == "Full"
+    ])
 
-        maintenance_count = len([
-            room for room in rooms
-            if room.status == "Maintenance"
-        ])
+    maintenance_count = len([
+        room for room in rooms
+        if room.status == "Maintenance"
+    ])
 
+    occupied_count = len([
+        room for room in rooms
+        if room.occupied > 0
+    ])
+
+    # ----------------------------
+    # Render Page
+    # ----------------------------
     return render_template(
 
-    "view_rooms.html",
+        "view_rooms.html",
 
-    rooms=rooms,
+        rooms=rooms,
 
-    hostel_stats=hostel_stats,
+        hostel_stats=hostel_stats,
 
-    selected_hostel=selected_hostel,
+        selected_hostel=selected_hostel,
 
-    total_rooms=total_rooms,
+        total_rooms=total_rooms,
 
-    available_count=available_count,
+        available_count=available_count,
 
-    full_count=full_count,
+        full_count=full_count,
 
-    maintenance_count=maintenance_count
+        maintenance_count=maintenance_count,
 
-)
+        occupied_count=occupied_count
+
+    )
 
 @app.route("/delete_room/<int:id>")
 def delete_room(id):
@@ -1334,16 +1587,34 @@ def assign_room():
 
             return redirect("/assign_room")
 
-        # Assign Room
+         
+        # ==========================
+        # Assign Room To Student
+        # ==========================
+
         student.room_id = room.id
+
+        student.room_no = room.room_no
+
+        student.hostel_name = room.hostel_name
+
+        student.hostel_type = room.hostel_type
+
+        # ==========================
+        # Update Room
+        # ==========================
 
         room.occupied += 1
 
         room.available -= 1
 
-        if room.available == 0:
+        if room.available <= 0:
 
             room.status = "Full"
+
+        else:
+
+            room.status = "Available"
 
         db.session.commit()
 
@@ -1396,6 +1667,23 @@ def add_warden():
 
         hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
 
+        # Photo Upload
+
+        filename = ""
+
+        photo = request.files.get("photo")
+
+        if photo and photo.filename != "":
+
+            filename = secure_filename(photo.filename)
+
+            photo.save(
+                os.path.join(
+                    WARDEN_UPLOAD_FOLDER,
+                    filename
+                )
+            )
+
         # -------------------------------
         # Save Warden
         # -------------------------------
@@ -1414,7 +1702,9 @@ def add_warden():
 
             hostel_type=hostel_type,
 
-            hostel_name=hostel_name
+            hostel_name=hostel_name,
+
+            photo=filename,
 
 
         )
@@ -1428,6 +1718,34 @@ def add_warden():
         return redirect(url_for("add_warden"))
 
     return render_template("add_warden.html")
+
+@app.route("/warden_profile")
+def warden_profile():
+
+    if "warden_id" not in session:
+        return redirect("/login")
+
+    warden = Warden.query.get(session["warden_id"])
+
+    total_students = Student.query.filter_by(
+        hostel_name=warden.hostel_name
+    ).count()
+
+    total_rooms = Room.query.filter_by(
+        hostel_name=warden.hostel_name
+    ).count()
+
+    return render_template(
+
+        "warden_profile.html",
+
+        warden=warden,
+
+        total_students=total_students,
+
+        total_rooms=total_rooms
+
+    )
 
 @app.route("/view_room_change_requests")
 def view_room_change_requests():
@@ -1789,8 +2107,11 @@ def reject_room_request(id):
 
     return redirect(url_for("view_room_change_requests"))
 
+
 @app.route("/raise_complaint", methods=["GET", "POST"])
 def raise_complaint():
+
+    
 
     # ----------------------------
     # Student Login Check
@@ -2103,6 +2424,24 @@ def update_admin_complaint(id):
         )
 
     )
+
+
+"""@app.route("/check_photo")
+def check_photo():
+
+    students = Student.query.all()
+
+    for s in students:
+        print(
+            "ID:", s.id,
+            "Name:", s.name,
+            "Photo:", s.photo
+        )
+
+    return "Check Terminal"""
+
+
+
 
 # ---------------- CREATE DATABASE ---------------- #
 

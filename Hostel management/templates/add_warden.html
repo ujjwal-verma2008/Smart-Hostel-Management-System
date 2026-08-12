@@ -43,7 +43,9 @@
         {% endif %}
         {% endwith %}
 
-        <form action="/add_warden" method="POST">
+        <form action="/add_warden"
+              method="POST"
+              enctype="multipart/form-data">
 
                     <!-- Row 1 -->
 
@@ -182,6 +184,25 @@
                 </div>
 
             </div>
+
+            <!-- Row 5 -->
+
+            <div class="row">
+
+                <div class="input-box">
+
+                    <label>Warden Photo</label>
+
+                    <input
+                        type="file"
+                        name="photo"
+                        accept="image/*">
+
+                </div>
+
+            </div>
+
+            
                         <!-- Buttons -->
 
             <div class="button-group">

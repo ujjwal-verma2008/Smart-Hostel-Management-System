@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Warden Rooms</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/warden_rooms.css') }}">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="top-bar">
+
+        <h1>
+            <i class="fa-solid fa-bed"></i>
+            Rooms - {{ hostel_name }}
+        </h1>
+
+        <a href="{{ url_for('warden_dashboard') }}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Dashboard
+        </a>
+
+    </div>
+
+    <!-- Search -->
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search Room Number...">
+
+    </div>
+
+    <!-- Table -->
+
+    <div class="table-container">
+
+        <table id="roomTable">
+
+            <thead>
+
+                <tr>
+
+                    <th>Room No</th>
+                    <th>Capacity</th>
+                    <th>Occupied</th>
+                    <th>Available Beds</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for room in rooms %}
+
+                <tr>
+
+                    <td>{{ room.room_no }}</td>
+
+                    <td>{{ room.capacity }}</td>
+
+                    <td>{{ room.current_occupied }}</td>
+
+                    <td>{{ room.current_available }}</td>
+
+                    <td>
+
+                        {% if room.current_status == "Available" %}
+
+                            <span class="status available">
+                                Available
+                            </span>
+
+                        {% elif room.status == "Occupied" %}
+
+                            <span class="status occupied">
+                                Occupied
+                            </span>
+
+                        {% else %}
+
+                            <span class="status full">
+                                {{ room.current_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/warden_rooms.js') }}"></script>
+
+</body>
+
+</html>

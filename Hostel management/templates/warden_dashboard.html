@@ -88,21 +88,11 @@
 
             </li>
 
-            <li>
-
-                <a href="/warden_notice">
-
-                    <i class="fa-solid fa-bullhorn"></i>
-
-                    <span>Notice Board</span>
-
-                </a>
-
-            </li>
+            
 
             <li>
 
-                <a href="/warden_profile">
+                <a href="{{ url_for('warden_profile') }}">
 
                     <i class="fa-solid fa-user"></i>
 
@@ -337,20 +327,18 @@
 
                     <tr>
 
-                        <td>{{ student.student_id }}</td>
-
-                        <td>{{ student.name }}</td>
-
-                        <td>{{ student.room_no }}</td>
-
+                        <td>{{ student.student.student_id }}</td>
+                        
+                        <td>{{ student.student.name }}</td>
+                        
+                        <td>{{ student.current_room }}</td>
+                        
                         <td>{{ student.reason }}</td>
 
                         <td>
 
-                            <a href="/request/{{ student.id }}">
-
-                                View Details
-
+                            <a href="{{ url_for('room_request_details', id=student.id) }}">
+                                 View Details
                             </a>
 
                         </td>
@@ -397,37 +385,7 @@
 
             <div class="action-grid">
 
-                <a href="/warden_students" class="action-card">
 
-                    <i class="fa-solid fa-users"></i>
-
-                    <span>Students</span>
-
-                </a>
-
-                <a href="/warden_rooms" class="action-card">
-
-                    <i class="fa-solid fa-bed"></i>
-
-                    <span>Rooms</span>
-
-                </a>
-
-                <a href="{{ url_for('view_room_change_requests') }}" class="action-card">
-
-                    <i class="fa-solid fa-right-left"></i>
-
-                    <span>Room Change Requests</span>
-
-                </a>
-
-                <a href="/warden_notice" class="action-card">
-
-                    <i class="fa-solid fa-bullhorn"></i>
-
-                    <span>Notice Board</span>
-
-                </a>
                 <a href="{{ url_for('view_complaints') }}" class="action-card">
 
                     <i class="fa-solid fa-circle-exclamation"></i>

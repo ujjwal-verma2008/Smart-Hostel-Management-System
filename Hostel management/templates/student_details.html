@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Details</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/student_details.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="header">
+
+        <h1>
+
+            <i class="fa-solid fa-user-graduate"></i>
+
+            Student Details
+
+        </h1>
+
+        <a href="{{ url_for('warden_students') }}"
+           class="back-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+
+    <!-- Profile Card -->
+
+    <div class="profile-card">
+
+        {% if student.photo %}
+
+            <img src="{{ url_for('static', filename='uploads/students/' + student.photo) }}"
+                 class="profile-photo">
+
+        {% else %}
+
+            <img src="{{ url_for('static', filename='images/default_user.png') }}"
+                 class="profile-photo">
+
+        {% endif %}
+
+        <h2>{{ student.name }}</h2>
+
+        <p>{{ student.student_id }}</p>
+
+    </div>
+
+
+    <!-- Details -->
+
+    <div class="details-grid">
+
+        <div class="card">
+
+            <h3>Academic Information</h3>
+
+            <p><strong>Course :</strong> {{ student.course }}</p>
+
+            <p><strong>Branch :</strong> {{ student.branch }}</p>
+
+            <p><strong>Year :</strong> {{ student.year }}</p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Hostel Information</h3>
+
+            <p><strong>Hostel :</strong> {{ student.hostel_name }}</p>
+
+            <p><strong>Room :</strong> {{ student.room_no }}</p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Personal Information</h3>
+
+            <p><strong>Parent :</strong> {{ student.parent_name }}</p>
+
+            <p><strong>Parent Mobile :</strong> {{ student.parent_mobile }}</p>
+
+            <p><strong>Mobile :</strong> {{ student.mobile }}</p>
+
+            <p><strong>Email :</strong> {{ student.email }}</p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>Emergency</h3>
+
+
+            <p><strong>Address :</strong> {{ student.address }}</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

@@ -90,6 +90,8 @@ transition:.3s;
 
 box-shadow:0 10px 25px rgba(0,0,0,.08);
 
+min-height:220px;
+
 }
 
 .card:hover{

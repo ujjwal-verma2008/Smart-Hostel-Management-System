@@ -1,0 +1,195 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f7fc;
+}
+
+.container{
+    width:95%;
+    max-width:1400px;
+    margin:40px auto;
+}
+
+/* ===========================
+   Header
+=========================== */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    color:#1e3a8a;
+    font-size:32px;
+}
+
+.back-btn{
+    background:#2563eb;
+    color:white;
+    text-decoration:none;
+    padding:12px 22px;
+    border-radius:8px;
+    transition:.3s;
+    font-weight:600;
+}
+
+.back-btn:hover{
+    background:#1d4ed8;
+}
+
+/* ===========================
+   Search
+=========================== */
+
+.search-box{
+    margin-bottom:25px;
+}
+
+.search-box input{
+    width:100%;
+    padding:14px 18px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    font-size:16px;
+    outline:none;
+}
+
+.search-box input:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 8px rgba(37,99,235,.2);
+}
+
+/* ===========================
+   Table
+=========================== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+thead{
+    background:#2563eb;
+    color:white;
+}
+
+thead th{
+    padding:16px;
+    text-align:center;
+}
+
+tbody td{
+    padding:15px;
+    text-align:center;
+    border-bottom:1px solid #eee;
+}
+
+tbody tr:hover{
+    background:#f1f5ff;
+}
+
+/* ===========================
+   Student Photo
+=========================== */
+
+.student-photo{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid #2563eb;
+}
+
+/* ===========================
+   View Button
+=========================== */
+
+.view-btn{
+    background:#2563eb;
+    color:white;
+    padding:10px 14px;
+    border-radius:8px;
+    text-decoration:none;
+    transition:.3s;
+}
+
+.view-btn:hover{
+    background:#1d4ed8;
+}
+
+/* Disabled */
+
+.view-btn.disabled{
+    background:#bdbdbd;
+    cursor:not-allowed;
+}
+
+/* ===========================
+   Empty State
+=========================== */
+
+.empty-card{
+
+    margin-top:40px;
+    background:white;
+    padding:50px;
+    text-align:center;
+    border-radius:15px;
+    box-shadow:0 10px 20px rgba(0,0,0,.08);
+
+}
+
+.empty-card i{
+
+    font-size:60px;
+    color:#2563eb;
+    margin-bottom:20px;
+
+}
+
+.empty-card p{
+
+    color:#666;
+    font-size:18px;
+
+}
+
+/* ===========================
+   Responsive
+=========================== */
+
+@media(max-width:900px){
+
+    table{
+        display:block;
+        overflow-x:auto;
+        white-space:nowrap;
+    }
+
+    .header{
+        flex-direction:column;
+        gap:15px;
+    }
+
+    .header h1{
+        text-align:center;
+    }
+
+    .back-btn{
+        width:100%;
+        text-align:center;
+    }
+
+}
