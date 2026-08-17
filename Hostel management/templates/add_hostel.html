@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Hostel | Smart Hostel Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/add_hostel.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="form-card">
+
+        <div class="title">
+
+            <i class="fa-solid fa-building"></i>
+
+            <h1>Add New Hostel</h1>
+
+            <p>Create a New Hostel</p>
+
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+
+                    <div class="flash {{ category }}">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <!-- Hostel Name -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-hotel"></i>
+
+                    Hostel Name
+
+                </label>
+
+                <input
+                    type="text"
+                    name="hostel_name"
+                    placeholder="Enter Hostel Name"
+                    required>
+
+            </div>
+
+            <!-- Hostel Type -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-building-user"></i>
+
+                    Hostel Type
+
+                </label>
+
+                <select
+                    name="hostel_type"
+                    required>
+
+                    <option value="">
+                        Select Hostel Type
+                    </option>
+
+                    <option value="boys">
+                        Boys Hostel
+                    </option>
+
+                    <option value="girls">
+                        Girls Hostel
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Total Floors -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-layer-group"></i>
+
+                    Total Floors
+
+                </label>
+
+                <input
+                    type="number"
+                    name="total_floors"
+                    placeholder="Enter Total Floors"
+                    min="1"
+                    max="50"
+                    required>
+
+            </div>
+
+            <!-- Buttons -->
+
+            <div class="button-group">
+
+                <button
+                    type="submit"
+                    class="submit-btn">
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    Add Hostel
+
+                </button>
+
+                <a
+                    href="/admin"
+                    class="dashboard-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/add_hostel.js') }}"></script>
+
+</body>
+
+</html>

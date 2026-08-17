@@ -8,37 +8,49 @@ const table = document.getElementById("studentTable");
 
 function filterStudents() {
 
-    const searchValue = searchInput.value.toLowerCase();
-    const hostelValue = hostelFilter.value.toLowerCase();
+    const searchValue = searchInput.value.toLowerCase().trim();
+    const hostelValue = hostelFilter.value.toLowerCase().trim();
 
-    const rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+    const rows = table
+        .getElementsByTagName("tbody")[0]
+        .getElementsByTagName("tr");
 
     for (let row of rows) {
 
         const studentID = row.cells[1].textContent.toLowerCase();
         const studentName = row.cells[2].textContent.toLowerCase();
-        const hostelName = row.cells[6].textContent.toLowerCase();
+
+        const hostelType = row.dataset.hostelType;
 
         const matchSearch =
             studentID.includes(searchValue) ||
             studentName.includes(searchValue);
 
-        const matchHostel =
-            hostelValue === "" ||
-            hostelName.includes(hostelValue);
+        let matchHostel = true;
 
-        if (matchSearch && matchHostel) {
+        if (hostelValue === "") {
 
-            row.style.display = "";
+            matchHostel = true;
 
-        } else {
+        } else if (hostelValue.includes("boys")) {
 
-            row.style.display = "none";
+            matchHostel = hostelType === "boys";
+
+        } else if (hostelValue.includes("girls")) {
+
+            matchHostel = hostelType === "girls";
+
+        } else if (hostelValue.includes("co")) {
+
+            matchHostel = hostelType === "co-ed";
 
         }
 
+        row.style.display =
+            (matchSearch && matchHostel)
+                ? ""
+                : "none";
     }
-
 }
 
 searchInput.addEventListener("keyup", filterStudents);

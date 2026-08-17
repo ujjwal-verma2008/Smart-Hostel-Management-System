@@ -62,14 +62,54 @@ class Warden(db.Model):
     def __repr__(self):
         return f"<Warden {self.username}>"
 
+class Hostel(db.Model):
+    __tablename__ = "hostels"
 
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    # Hostel Name
+    hostel_name = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    # boys / girls / co-ed
+    hostel_type = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    # Total Floors
+    total_floors = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    # Active / Inactive
+    status = db.Column(
+        db.String(20),
+        default="Active"
+    )
+
+    # Created Date
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    def __repr__(self):
+        return f"<Hostel {self.hostel_name}>"
 
 class Room(db.Model):
     __tablename__ = "rooms"
 
     id = db.Column(db.Integer, primary_key=True)
 
-    room_no = db.Column(db.String(20), unique=True, nullable=False)
+    room_no = db.Column(db.String(20),nullable=False)
 
     hostel_type = db.Column(db.String(20), nullable=True)
 

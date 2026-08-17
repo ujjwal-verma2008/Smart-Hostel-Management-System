@@ -26,30 +26,28 @@
 
         <div class="title">
 
-            <i class="fa-solid fa-bed"></i>
+            <i class="fa-solid fa-door-open"></i>
 
-            <h1>Add New Room</h1>
+            <h1>Add Room</h1>
 
-            <p>Enter Room Details</p>
+            <p>Create a New Room</p>
 
         </div>
-{% with messages = get_flashed_messages(with_categories=true) %}
 
-    {% if messages %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
 
-        {% for category, message in messages %}
+                    <div class="flash {{ category }}">
 
-            <div class="flash {{ category }}">
+                        {{ message }}
 
-                {{ message }}
+                    </div>
 
-            </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-        {% endfor %}
-
-    {% endif %}
-
-{% endwith %}
         <form method="POST">
 
             <!-- Room Number -->
@@ -101,6 +99,10 @@
                         Girls Hostel
                     </option>
 
+                    <option value="co-ed">
+                        Co-Ed Hostel
+                    </option>
+
                 </select>
 
             </div>
@@ -129,7 +131,8 @@
                 </select>
 
             </div>
-                        <!-- Floor -->
+
+            <!-- Floor -->
 
             <div class="input-box">
 
@@ -143,37 +146,18 @@
 
                 <select
                     name="floor"
+                    id="floor"
                     required>
 
                     <option value="">
                         Select Floor
                     </option>
 
-                    <option value="Ground Floor">
-                        Ground Floor
-                    </option>
-
-                    <option value="1st Floor">
-                        1st Floor
-                    </option>
-
-                    <option value="2nd Floor">
-                        2nd Floor
-                    </option>
-
-                    <option value="3rd Floor">
-                        3rd Floor
-                    </option>
-
-                    <option value="4th Floor">
-                        4th Floor
-                    </option>
-
                 </select>
 
             </div>
 
-            <!-- Capacity -->
+            <!-- Room Capacity -->
 
             <div class="input-box">
 
@@ -188,42 +172,11 @@
                 <input
                     type="number"
                     name="capacity"
+                    id="capacity"
                     placeholder="Enter Room Capacity"
                     min="1"
                     max="10"
                     required>
-
-            </div>
-
-            <!-- Room Status -->
-
-            <div class="input-box">
-
-                <label>
-
-                    <i class="fa-solid fa-circle-check"></i>
-
-                    Room Status
-
-                </label>
-
-                <select
-                    name="status"
-                    required>
-
-                    <option value="Available">
-                        Available
-                    </option>
-
-                    <option value="Maintenance">
-                        Maintenance
-                    </option>
-
-                    <option value="Reserved">
-                        Reserved
-                    </option>
-
-                </select>
 
             </div>
 
@@ -241,6 +194,8 @@
 
                 <input
                     type="number"
+                    name="occupied"
+                    id="occupiedStudents"
                     value="0"
                     readonly>
 
@@ -260,12 +215,51 @@
 
                 <input
                     type="number"
+                    name="available"
                     id="availableBeds"
                     value="0"
                     readonly>
 
             </div>
-                        <!-- Buttons -->
+
+            <!-- Room Status -->
+
+            <div class="input-box">
+
+                <label>
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Room Status
+
+                </label>
+
+                <select
+                    name="status"
+                    id="status"
+                    required>
+
+                    <option value="">
+                        Select Room Status
+                    </option>
+
+                    <option value="Available">
+                        Available
+                    </option>
+
+                    <option value="Full">
+                        Full
+                    </option>
+
+                    <option value="Maintenance">
+                        Maintenance
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Buttons -->
 
             <div class="button-group">
 

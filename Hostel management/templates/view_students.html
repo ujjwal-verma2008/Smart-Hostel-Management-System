@@ -99,9 +99,8 @@
 
             <i class="fa-solid fa-bed"></i>
 
-            <h2>Available</h2>
-
-            <p>Rooms</p>
+            <h2>{{ available_rooms }}</h2>
+            <p>Available Rooms</p>
 
         </div>
 
@@ -109,9 +108,8 @@
 
             <i class="fa-solid fa-building"></i>
 
-            <h2>Boys</h2>
-
-            <p>Hostel</p>
+            <h2>{{ boys_students }}</h2>
+            <p>Boys Students</p>
 
         </div>
 
@@ -119,9 +117,8 @@
 
             <i class="fa-solid fa-building-user"></i>
 
-            <h2>Girls</h2>
-
-            <p>Hostel</p>
+            <h2>{{ girls_students }}</h2>
+            <p>Girls Students</p>
 
         </div>
 
@@ -194,7 +191,7 @@
 
             {% for student in students %}
 
-            <tr>
+            <tr data-hostel-type="{{ student.hostel_type|lower }}">
 
                 <td>
 

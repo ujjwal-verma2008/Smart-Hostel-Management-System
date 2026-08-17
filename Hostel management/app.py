@@ -4,11 +4,13 @@ from flask import flash
 from werkzeug.utils import secure_filename
 from config import Config
 from database import db
-from models import Admin, Student, Warden, Room, Notice, Complaint
+from models import Admin, Student, Warden, Room, Notice, Complaint, Hostel
 from flask_bcrypt import Bcrypt
 from flask import jsonify
 from sqlalchemy import func
 from models import RoomChangeRequest
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 app = Flask(__name__)
 
@@ -37,6 +39,8 @@ WARDEN_UPLOAD_FOLDER = os.path.join(
 )
 
 os.makedirs(WARDEN_UPLOAD_FOLDER, exist_ok=True)
+
+app.config["WARDEN_UPLOAD_FOLDER"] = WARDEN_UPLOAD_FOLDER
 
 
 # ---------------- HOME PAGE ---------------- #
@@ -328,7 +332,7 @@ def warden_login():
             username=username
         ).first()
 
-        if warden and bcrypt.check_password_hash(
+        if warden and check_password_hash(
             warden.password,
             password
         ):
@@ -446,6 +450,20 @@ def warden_dashboard():
 
     )
 
+@app.route("/test_hostels")
+def test_hostels():
+
+    hostels = Hostel.query.all()
+
+    for hostel in hostels:
+        print(
+            hostel.hostel_name,
+            hostel.hostel_type,
+            hostel.status
+        )
+
+    return "Done"
+
 @app.route("/warden_change_password", methods=["GET", "POST"])
 def warden_change_password():
 
@@ -464,7 +482,7 @@ def warden_change_password():
 
         # Old Password Check
 
-        if not bcrypt.check_password_hash(
+        if not check_password_hash(
             warden.password,
             old_password
         ):
@@ -493,9 +511,7 @@ def warden_change_password():
 
         # Hash Password
 
-        hashed_password = bcrypt.generate_password_hash(
-            new_password
-        ).decode("utf-8")
+        hashed_password = generate_password_hash(new_password)
 
         warden.password = hashed_password
 
@@ -1188,11 +1204,49 @@ def view_students():
     if "admin_id" not in session:
         return redirect("/login")
 
-    students = Student.query.order_by(Student.created_at.desc()).all()
+    # ==========================
+    # All Students
+    # ==========================
+    students = Student.query.order_by(
+        Student.created_at.desc()
+    ).all()
+
+    # ==========================
+    # Dashboard Counts
+    # ==========================
+    total_students = Student.query.count()
+
+    available_rooms = Room.query.filter(
+        Room.available > 0
+    ).count()
+
+    boys_students = Student.query.filter(
+        func.lower(Student.hostel_type).contains("boy")
+    ).count()
+
+    girls_students = Student.query.filter(
+        func.lower(Student.hostel_type).contains("girl")
+    ).count()
+
+    # Optional (Future Use)
+    coed_students = Student.query.filter(
+        func.lower(Student.hostel_type).contains("co")
+    ).count()
 
     return render_template(
         "view_students.html",
-        students=students
+
+        students=students,
+
+        total_students=total_students,
+
+        available_rooms=available_rooms,
+
+        boys_students=boys_students,
+
+        girls_students=girls_students,
+
+        coed_students=coed_students
     )
 
 @app.route("/delete_student/<int:id>")
@@ -1616,6 +1670,12 @@ def assign_room():
 
             room.status = "Available"
 
+        print("Room Hostel Type :", room.hostel_type)
+        print("Room Hostel Name :", room.hostel_name)
+
+        print("Student Hostel Type :", student.hostel_type)
+        print("Student Hostel Name :", student.hostel_name)
+
         db.session.commit()
 
         flash(
@@ -1639,39 +1699,87 @@ def assign_room():
 @app.route("/add_warden", methods=["GET", "POST"])
 def add_warden():
 
+    if "admin_id" not in session:
+        return redirect("/login")
+
     if request.method == "POST":
 
-        name = request.form["name"].strip()
+        full_name = request.form["name"].strip()
         username = request.form["username"].strip()
         email = request.form["email"].strip()
         mobile = request.form["mobile"].strip()
-        hostel_type = request.form["hostel_type"]
-        hostel_name = request.form["hostel_name"]
-        password = request.form["password"]
 
-        # -------------------------------
-        # Duplicate Check
-        # -------------------------------
+        hostel_type = request.form["hostel_type"].strip().lower()
+        hostel_name = request.form["hostel_name"].strip()
+
+        password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+
+        # ==========================
+        # Password Validation
+        # ==========================
+
+        if password != confirm_password:
+
+            flash(
+                "Passwords do not match.",
+                "danger"
+            )
+
+            return redirect("/add_warden")
+
+        # ==========================
+        # Hostel Validation
+        # ==========================
+
+        hostel = Hostel.query.filter_by(
+            hostel_name=hostel_name,
+            hostel_type=hostel_type,
+            status="Active"
+        ).first()
+
+        if not hostel:
+
+            flash(
+                "Selected hostel does not exist.",
+                "danger"
+            )
+
+            return redirect("/add_warden")
+
+        # ==========================
+        # Username Already Exists
+        # ==========================
 
         if Warden.query.filter_by(username=username).first():
-            flash("Username already exists.", "danger")
-            return redirect(url_for("add_warden"))
+
+            flash(
+                "Username already exists.",
+                "danger"
+            )
+
+            return redirect("/add_warden")
+
+        # ==========================
+        # Email Already Exists
+        # ==========================
 
         if Warden.query.filter_by(email=email).first():
-            flash("Email already exists.", "danger")
-            return redirect(url_for("add_warden"))
 
-        # -------------------------------
-        # Password Hash
-        # -------------------------------
+            flash(
+                "Email already exists.",
+                "danger"
+            )
 
-        hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
+            return redirect("/add_warden")
 
-        # Photo Upload
+        # ==========================
+        # Upload Photo
+        # ==========================
 
-        filename = ""
+        photo = request.files["photo"]
 
-        photo = request.files.get("photo")
+        filename = "default.png"
 
         if photo and photo.filename != "":
 
@@ -1684,13 +1792,19 @@ def add_warden():
                 )
             )
 
-        # -------------------------------
+        # ==========================
+        # Password Hash
+        # ==========================
+
+        hashed_password = generate_password_hash(password)
+
+        # ==========================
         # Save Warden
-        # -------------------------------
+        # ==========================
 
         new_warden = Warden(
 
-            name=name,
+            name=full_name,
 
             username=username,
 
@@ -1698,14 +1812,13 @@ def add_warden():
 
             mobile=mobile,
 
-            password=hashed_password,
-
             hostel_type=hostel_type,
 
             hostel_name=hostel_name,
 
-            photo=filename,
+            password=hashed_password,
 
+            photo=filename
 
         )
 
@@ -1713,11 +1826,16 @@ def add_warden():
 
         db.session.commit()
 
-        flash("Warden Added Successfully!", "success")
+        flash(
+            "Warden added successfully!",
+            "success"
+        )
 
-        return redirect(url_for("add_warden"))
+        return redirect("/view_warden")
 
-    return render_template("add_warden.html")
+    return render_template(
+        "add_warden.html"
+    )
 
 @app.route("/warden_profile")
 def warden_profile():
@@ -1790,49 +1908,203 @@ def view_room_change_requests():
 @app.route("/get_hostels/<hostel_type>")
 def get_hostels(hostel_type):
 
-    rooms = Room.query.filter(
-        func.lower(Room.hostel_type) == hostel_type.lower()
+    hostels = Hostel.query.filter(
+        func.lower(Hostel.hostel_type) == hostel_type.lower(),
+        Hostel.status == "Active"
+    ).order_by(
+        Hostel.hostel_name.asc()
     ).all()
 
-    hostel_names = list({room.hostel_name for room in rooms})
+    data = []
 
-    return jsonify([
-        {"hostel_name": name}
-        for name in hostel_names
-    ])
+    for hostel in hostels:
 
-@app.route("/add_room", methods=["GET", "POST"])
-def add_room():
+        data.append({
+
+            "id": hostel.id,
+
+            "hostel_name": hostel.hostel_name,
+
+            "hostel_type": hostel.hostel_type,
+
+            "total_floors": hostel.total_floors
+
+        })
+
+    return jsonify(data)
+
+@app.route("/add_hostel", methods=["GET", "POST"])
+def add_hostel():
+
+    # ==========================
+    # Admin Login Check
+    # ==========================
 
     if "admin_id" not in session:
         return redirect("/login")
 
+    # ==========================
+    # Add Hostel
+    # ==========================
+
     if request.method == "POST":
 
-        room_no = request.form["room_no"]
+        hostel_name = request.form["hostel_name"].strip()
+
         hostel_type = request.form["hostel_type"]
+
+        total_floors = int(request.form["total_floors"])
+
+        # --------------------------
+        # Duplicate Check
+        # --------------------------
+
+        hostel = Hostel.query.filter_by(
+            hostel_name=hostel_name
+        ).first()
+
+        if hostel:
+
+            flash(
+                "Hostel already exists!",
+                "danger"
+            )
+
+            return redirect("/add_hostel")
+
+        # --------------------------
+        # Save Hostel
+        # --------------------------
+
+        new_hostel = Hostel(
+
+            hostel_name=hostel_name,
+
+            hostel_type=hostel_type,
+
+            total_floors=total_floors
+
+        )
+
+        db.session.add(new_hostel)
+
+        db.session.commit()
+
+        flash(
+            "Hostel Added Successfully!",
+            "success"
+        )
+
+        return redirect("/add_hostel")
+
+    # ==========================
+    # Load Page
+    # ==========================
+
+    hostels = Hostel.query.order_by(
+        Hostel.hostel_name.asc()
+    ).all()
+
+    return render_template(
+
+        "add_hostel.html",
+
+        hostels=hostels
+
+    )
+
+
+
+@app.route("/add_room", methods=["GET", "POST"])
+def add_room():
+
+    # ==========================
+    # Admin Login Check
+    # ==========================
+
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    # ==========================
+    # Load All Active Hostels
+    # ==========================
+
+    hostels = Hostel.query.filter_by(
+        status="Active"
+    ).order_by(
+        Hostel.hostel_name.asc()
+    ).all()
+
+    # ==========================
+    # Add Room
+    # ==========================
+
+    if request.method == "POST":
+
+        room_no = request.form["room_no"].strip()
+
         hostel_name = request.form["hostel_name"]
+
         floor = request.form["floor"]
+
         capacity = int(request.form["capacity"])
+
         status = request.form["status"]
 
-        # Duplicate Room Check
-        room = Room.query.filter_by(room_no=room_no).first()
+        # ==========================
+        # Hostel Check
+        # ==========================
 
-        if room:
+        hostel = Hostel.query.filter_by(
+            hostel_name=hostel_name
+        ).first()
 
-            flash("Room Number already exists!", "danger")
+        if hostel is None:
+
+            flash(
+                "Hostel not found.",
+                "danger"
+            )
 
             return redirect("/add_room")
 
-        # Create Room
+        # ==========================
+        # Duplicate Room Check
+        # ==========================
+
+        existing_room = Room.query.filter_by(
+
+            hostel_name=hostel_name,
+
+            floor=floor,
+
+            room_no=room_no
+
+        ).first()
+
+        if existing_room:
+
+            flash(
+
+                "Room already exists in this hostel.",
+
+                "danger"
+
+            )
+
+            return redirect("/add_room")
+
+        # ==========================
+        # Save Room
+        # ==========================
+
         new_room = Room(
 
             room_no=room_no,
 
-            hostel_type=hostel_type,
+            hostel_type=hostel.hostel_type,
 
-            hostel_name=hostel_name,
+            hostel_name=hostel.hostel_name,
 
             floor=floor,
 
@@ -1850,11 +2122,29 @@ def add_room():
 
         db.session.commit()
 
-        flash("Room Added Successfully!", "success")
+        flash(
+
+            "Room Added Successfully!",
+
+            "success"
+
+        )
 
         return redirect("/add_room")
 
-    return render_template("add_room.html")
+    # ==========================
+    # Page Load
+    # ==========================
+
+    return render_template(
+
+        "add_room.html",
+
+        hostels=hostels
+
+    )
+
+
 
 @app.route("/check_rooms")
 def check_rooms():
@@ -2465,6 +2755,12 @@ if __name__ == "__main__":
             print("✅ Default Admin Created")
 
     app.run(debug=True)
+
+
+
+
+
+
 
 
 
