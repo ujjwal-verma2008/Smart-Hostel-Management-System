@@ -1,0 +1,297 @@
+/* ==========================
+   Google Font
+========================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#f4f7fc;
+    min-height:100vh;
+}
+
+/* ==========================
+   Container
+========================== */
+
+.container{
+    width:95%;
+    max-width:1400px;
+    margin:40px auto;
+}
+
+/* ==========================
+   Header
+========================== */
+
+.page-header{
+    margin-bottom:30px;
+}
+
+.page-header h1{
+    font-size:32px;
+    color:#1e293b;
+    margin-bottom:8px;
+}
+
+.page-header p{
+    color:#64748b;
+    font-size:15px;
+}
+
+/* ==========================
+   Top Bar
+========================== */
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.search-form{
+    display:flex;
+    gap:10px;
+}
+
+.search-form input{
+    width:320px;
+    padding:12px 15px;
+    border:none;
+    outline:none;
+    border-radius:10px;
+    background:#fff;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+    font-size:15px;
+}
+
+.search-form button{
+    border:none;
+    background:#2563eb;
+    color:#fff;
+    padding:12px 22px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.search-form button:hover{
+    background:#1d4ed8;
+}
+
+.add-btn{
+    text-decoration:none;
+    background:#16a34a;
+    color:#fff;
+    padding:12px 22px;
+    border-radius:10px;
+    transition:.3s;
+    font-weight:500;
+}
+
+.add-btn:hover{
+    background:#15803d;
+}
+
+/* ==========================
+   Table
+========================== */
+
+.table-container{
+    background:#fff;
+    border-radius:15px;
+    overflow:auto;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#2563eb;
+    color:#fff;
+}
+
+thead th{
+    padding:16px;
+    text-align:left;
+    font-size:15px;
+    white-space:nowrap;
+}
+
+tbody td{
+    padding:15px;
+    border-bottom:1px solid #e2e8f0;
+    color:#334155;
+    font-size:14px;
+}
+
+tbody tr:hover{
+    background:#f8fafc;
+}
+
+/* ==========================
+   Hostel Type Badge
+========================== */
+
+.badge{
+    padding:6px 14px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+    color:#fff;
+}
+
+.boys{
+    background:#2563eb;
+}
+
+.girls{
+    background:#ec4899;
+}
+
+.coed{
+    background:#7c3aed;
+}
+
+/* ==========================
+   Status Badge
+========================== */
+
+.status{
+    padding:6px 14px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.active{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.inactive{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+/* ==========================
+   Action Buttons
+========================== */
+
+.action-buttons{
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.edit-btn{
+    text-decoration:none;
+    background:#2563eb;
+    color:#fff;
+    padding:8px 15px;
+    border-radius:8px;
+    transition:.3s;
+    font-size:14px;
+}
+
+.edit-btn:hover{
+    background:#1d4ed8;
+}
+
+.delete-form{
+    display:inline;
+}
+
+.delete-btn{
+    border:none;
+    background:#dc2626;
+    color:#fff;
+    padding:8px 15px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:.3s;
+    font-size:14px;
+}
+
+.delete-btn:hover{
+    background:#b91c1c;
+}
+
+/* ==========================
+   No Data
+========================== */
+
+.no-data{
+    text-align:center;
+    padding:35px;
+    color:#64748b;
+    font-size:15px;
+}
+
+/* ==========================
+   Bottom Button
+========================== */
+
+.bottom-buttons{
+    margin-top:25px;
+}
+
+.back-btn{
+    display:inline-block;
+    text-decoration:none;
+    background:#334155;
+    color:#fff;
+    padding:12px 25px;
+    border-radius:10px;
+    transition:.3s;
+}
+
+.back-btn:hover{
+    background:#1e293b;
+}
+
+/* ==========================
+   Responsive
+========================== */
+
+@media(max-width:768px){
+
+    .top-bar{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .search-form{
+        width:100%;
+    }
+
+    .search-form input{
+        width:100%;
+    }
+
+    .search-form button{
+        width:120px;
+    }
+
+    .action-buttons{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    table{
+        min-width:900px;
+    }
+
+}

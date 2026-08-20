@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Hostel</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit_hostel.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>
+            <i class="fas fa-edit"></i>
+            Edit Hostel
+        </h2>
+
+        <form action="{{ url_for('update_hostel', hostel_id=hostel.id) }}"
+              method="POST">
+
+            <!-- Hostel Code -->
+
+            <div class="form-group">
+                <label>Hostel Code</label>
+
+                <input
+                    type="text"
+                    value="{{ hostel.hostel_code }}"
+                    readonly>
+            </div>
+
+
+            <!-- Hostel Name -->
+
+            <div class="form-group">
+                <label>Hostel Name</label>
+
+                <input
+                    type="text"
+                    name="hostel_name"
+                    value="{{ hostel.hostel_name }}"
+                    required>
+            </div>
+
+
+            <!-- Hostel Type -->
+
+            <div class="form-group">
+                <label>Hostel Type</label>
+
+                <select name="hostel_type" required>
+
+                    <option value="boys"
+                        {% if hostel.hostel_type=="boys" %}selected{% endif %}>
+                        Boys Hostel
+                    </option>
+
+                    <option value="girls"
+                        {% if hostel.hostel_type=="girls" %}selected{% endif %}>
+                        Girls Hostel
+                    </option>
+
+                </select>
+            </div>
+
+
+            <!-- Total Floors -->
+
+            <div class="form-group">
+                <label>Total Floors</label>
+
+                <input
+                    type="number"
+                    name="total_floors"
+                    value="{{ hostel.total_floors }}"
+                    min="1"
+                    required>
+            </div>
+
+
+            <!-- Status -->
+
+            <div class="form-group">
+                <label>Status</label>
+
+                <select name="status">
+
+                    <option value="Active"
+                        {% if hostel.status=="Active" %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="Inactive"
+                        {% if hostel.status=="Inactive" %}selected{% endif %}>
+                        Inactive
+                    </option>
+
+                </select>
+            </div>
+
+
+            <div class="button-group">
+
+                <button type="submit" class="btn-update">
+                    <i class="fas fa-save"></i>
+                    Update Hostel
+                </button>
+
+                <a href="{{ url_for('view_hostels') }}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/edit_hostel.js') }}"></script>
+</body>
+</html>

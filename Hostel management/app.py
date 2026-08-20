@@ -2211,6 +2211,81 @@ def my_room_requests():
 def complaints():
     return "<h1>Complaints Page</h1>"
 
+# ==========================================
+# View All Hostels
+# ==========================================
+
+@app.route("/view_hostels")
+def view_hostels():
+
+    if "admin_id" not in session:
+        return redirect(url_for("admin_login"))
+
+    search = request.args.get("search", "").strip()
+
+    if search:
+        hostels = Hostel.query.filter(
+            Hostel.hostel_name.ilike(f"%{search}%")
+        ).order_by(
+            Hostel.created_at.desc()
+        ).all()
+    else:
+        hostels = Hostel.query.order_by(
+            Hostel.created_at.desc()
+        ).all()
+
+    return render_template(
+        "view_hostels.html",
+        hostels=hostels,
+        search=search
+    )
+
+# ==========================
+# Edit Hostel (Open Form)
+# ==========================
+
+@app.route("/edit_hostel/<int:hostel_id>")
+def edit_hostel(hostel_id):
+
+    hostel = Hostel.query.get_or_404(hostel_id)
+
+    return render_template(
+        "edit_hostel.html",
+        hostel=hostel
+    )
+
+# ==========================
+# Update Hostel
+# ==========================
+
+@app.route("/update_hostel/<int:hostel_id>", methods=["POST"])
+def update_hostel(hostel_id):
+
+    hostel = Hostel.query.get_or_404(hostel_id)
+
+    hostel.hostel_name = request.form["hostel_name"].strip()
+    hostel.hostel_type = request.form["hostel_type"]
+    hostel.total_floors = int(request.form["total_floors"])
+    hostel.status = request.form["status"]
+
+    db.session.commit()
+
+    flash("Hostel updated successfully!", "success")
+
+    return redirect(url_for("view_hostels"))
+
+@app.route("/delete_hostel/<int:hostel_id>", methods=["POST"])
+def delete_hostel(hostel_id):
+
+    hostel = Hostel.query.get_or_404(hostel_id)
+
+    db.session.delete(hostel)
+    db.session.commit()
+
+    flash("Hostel deleted successfully!", "success")
+
+    return redirect(url_for("view_hostels"))
+
 @app.route("/approve_room_request/<int:id>")
 def approve_room_request(id):
 
