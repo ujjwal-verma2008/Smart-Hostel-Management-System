@@ -2162,6 +2162,83 @@ def check_rooms():
 
     return jsonify(data)
 
+@app.route("/get_floors/<hostel_name>")
+def get_floors(hostel_name):
+
+    rooms = Room.query.filter_by(
+        hostel_name=hostel_name
+    ).order_by(
+        Room.floor.asc()
+    ).all()
+
+    floors = []
+
+    for room in rooms:
+
+        if room.floor not in floors:
+            floors.append(room.floor)
+
+    return jsonify(floors)
+
+@app.route("/get_available_rooms/<hostel_name>/<floor>")
+def get_available_rooms(hostel_name, floor):
+
+    rooms = Room.query.filter_by(
+        hostel_name=hostel_name,
+        floor=floor,
+        status="Available"
+    ).order_by(
+        Room.room_no.asc()
+    ).all()
+
+    return jsonify([
+        {
+            "room_no": room.room_no
+        }
+        for room in rooms
+    ])
+
+@app.route("/get_exchange_rooms/<hostel_name>/<floor>")
+def get_exchange_rooms(hostel_name, floor):
+
+    rooms = Room.query.filter(
+        Room.hostel_name == hostel_name,
+        Room.floor == floor,
+        Room.occupied > 0
+    ).order_by(
+        Room.room_no.asc()
+    ).all()
+
+    return jsonify([
+        {
+            "room_no": room.room_no
+        }
+        for room in rooms
+    ])
+
+@app.route("/get_students/<hostel_name>/<room_no>")
+def get_students(hostel_name, room_no):
+
+    students = Student.query.filter_by(
+        hostel_name=hostel_name,
+        room_no=room_no
+    ).order_by(
+        Student.name.asc()
+    ).all()
+
+    return jsonify([
+        {
+            "id": student.id,
+            "name": student.name,
+            "student_id": student.student_id,
+            "course": student.course,
+            "branch": student.branch,
+            "year": student.year,
+            "room_no": student.room_no
+        }
+        for student in students
+    ])
+
 @app.route("/get_rooms/<hostel_name>")
 def get_rooms(hostel_name):
 

@@ -1,114 +1,504 @@
 document.addEventListener("DOMContentLoaded", () => {
-
-    const hostelSelect = document.getElementById("requested_hostel");
-    const roomSelect = document.getElementById("requested_room");
     const form = document.querySelector("form");
 
-    // ===========================
-    // Load Rooms
-    // ===========================
+    const moveRadio = document.querySelector(
+        'input[name="request_type"][value="move"]'
+    );
+    const exchangeRadio = document.querySelector(
+        'input[name="request_type"][value="exchange"]'
+    );
 
-    hostelSelect.addEventListener("change", function () {
+    const moveSection = document.getElementById("move-section");
+    const exchangeSection = document.getElementById("exchange-section");
 
-        const hostel = this.value;
+    const requestedHostel = document.getElementById("requested_hostel");
+    const requestedFloor = document.getElementById("requested_floor");
+    const requestedRoom = document.getElementById("requested_room");
 
-        roomSelect.innerHTML =
-            '<option value="">Loading...</option>';
+    const exchangeHostel = document.getElementById("exchange_hostel");
+    const exchangeFloor = document.getElementById("exchange_floor");
+    const exchangeRoom = document.getElementById("exchange_room");
+    const exchangeStudent = document.getElementById("exchange_student");
 
-        fetch(`/get_rooms/${encodeURIComponent(hostel)}`)
+    const preview = document.getElementById("student-preview-content");
+    const reason = document.querySelector('textarea[name="reason"]');
 
-            .then(response => response.json())
+    const studentsById = new Map();
 
-            .then(data => {
+    function hasElement(element) {
+        return element !== null && element !== undefined;
+    }
 
-                roomSelect.innerHTML =
-                    '<option value="">Select Room</option>';
+    function isExchangeMode() {
+        return hasElement(exchangeRadio) && exchangeRadio.checked;
+    }
 
-                data.forEach(room => {
+    function setSelectOptions(select, options, placeholder, valueKey, labelKey) {
+        if (!hasElement(select)) {
+            return;
+        }
 
-                    const option =
-                        document.createElement("option");
+        select.innerHTML = "";
 
-                    option.value = room.room_no;
-                    option.textContent =
-                        room.room_no;
+        const placeholderOption = document.createElement("option");
+        placeholderOption.value = "";
+        placeholderOption.textContent = placeholder;
+        select.appendChild(placeholderOption);
 
-                    roomSelect.appendChild(option);
+        options.forEach((item) => {
+            const option = document.createElement("option");
 
-                });
+            if (typeof item === "string" || typeof item === "number") {
+                option.value = item;
+                option.textContent = item;
+            } else {
+                option.value = item[valueKey];
+                option.textContent = item[labelKey] || item[valueKey];
+            }
 
-            })
+            select.appendChild(option);
+        });
+    }
 
-            .catch(error => {
+    function setLoading(select, message) {
+        setSelectOptions(select, [], message, "value", "label");
+    }
 
-                console.error(error);
+    function setError(select, message) {
+        setSelectOptions(select, [], message, "value", "label");
+    }
 
-                roomSelect.innerHTML =
-                    '<option value="">Unable to Load</option>';
+    function resetMoveRooms() {
+        setSelectOptions(requestedRoom, [], "Select Room", "room_no", "room_no");
+    }
 
-            });
+    function resetExchangeRooms() {
+        setSelectOptions(exchangeRoom, [], "Select Room", "room_no", "room_no");
+        resetExchangeStudents();
+    }
 
-    });
+    function resetExchangeStudents() {
+        studentsById.clear();
+        setSelectOptions(exchangeStudent, [], "Select Student", "id", "name");
+        showEmptyPreview();
+    }
 
-    // ===========================
-    // Form Validation
-    // ===========================
+    function showEmptyPreview() {
+        if (hasElement(preview)) {
+            preview.textContent = "Select a student to view details.";
+        }
+    }
 
-    form.addEventListener("submit", function (e) {
+    function showMessage(message) {
+        window.alert(message);
+    }
 
-        const hostel =
-            hostelSelect.value;
+    async function fetchJson(url) {
+        const response = await fetch(url, {
+            headers: {
+                Accept: "application/json"
+            }
+        });
 
-        const room =
-            roomSelect.value;
+        if (!response.ok) {
+            throw new Error(`Request failed: ${response.status}`);
+        }
 
-        const reason =
-            document.getElementById("reason");
+        return response.json();
+    }
+
+    async function loadFloors(hostelSelect, floorSelect, roomResetCallback) {
+        if (!hasElement(hostelSelect) || !hasElement(floorSelect)) {
+            return;
+        }
+
+        const hostel = hostelSelect.value.trim();
+
+        setSelectOptions(floorSelect, [], "Select Floor", "value", "label");
+        roomResetCallback();
 
         if (hostel === "") {
-
-            alert("Please select requested hostel.");
-
-            hostelSelect.focus();
-
-            e.preventDefault();
-
             return;
-
         }
 
-        if (room === "") {
+        setLoading(floorSelect, "Loading...");
 
-            alert("Please select requested room.");
+        try {
+            const floors = await fetchJson(
+                `/get_floors/${encodeURIComponent(hostel)}`
+            );
 
-            roomSelect.focus();
+            setSelectOptions(floorSelect, floors, "Select Floor", "value", "label");
+        } catch (error) {
+            console.error(error);
+            setError(floorSelect, "Unable to Load");
+        }
+    }
 
-            e.preventDefault();
-
+    async function loadMoveRooms() {
+        if (!hasElement(requestedHostel) || !hasElement(requestedRoom)) {
             return;
-
         }
 
-        if (reason.value.trim().length < 10) {
+        const hostel = requestedHostel.value.trim();
+        const floor = hasElement(requestedFloor) ? requestedFloor.value.trim() : "";
 
-            alert("Reason should contain at least 10 characters.");
+        resetMoveRooms();
 
+        if (hostel === "") {
+            return;
+        }
+
+        if (hasElement(requestedFloor) && floor === "") {
+            return;
+        }
+
+        setLoading(requestedRoom, "Loading...");
+
+        const newRoute = `/get_available_rooms/${encodeURIComponent(hostel)}/${encodeURIComponent(floor)}`;
+        const oldRoute = `/get_rooms/${encodeURIComponent(hostel)}`;
+
+        try {
+            const rooms = await fetchJson(hasElement(requestedFloor) ? newRoute : oldRoute);
+            setSelectOptions(requestedRoom, rooms, "Select Room", "room_no", "room_no");
+        } catch (error) {
+            if (hasElement(requestedFloor)) {
+                try {
+                    const rooms = await fetchJson(oldRoute);
+                    setSelectOptions(requestedRoom, rooms, "Select Room", "room_no", "room_no");
+                    return;
+                } catch (fallbackError) {
+                    console.error(fallbackError);
+                }
+            } else {
+                console.error(error);
+            }
+
+            setError(requestedRoom, "Unable to Load");
+        }
+    }
+
+    async function loadExchangeRooms() {
+        if (
+            !hasElement(exchangeHostel) ||
+            !hasElement(exchangeFloor) ||
+            !hasElement(exchangeRoom)
+        ) {
+            return;
+        }
+
+        const hostel = exchangeHostel.value.trim();
+        const floor = exchangeFloor.value.trim();
+
+        resetExchangeRooms();
+
+        if (hostel === "" || floor === "") {
+            return;
+        }
+
+        setLoading(exchangeRoom, "Loading...");
+
+        try {
+            const rooms = await fetchJson(
+                `/get_exchange_rooms/${encodeURIComponent(hostel)}/${encodeURIComponent(floor)}`
+            );
+
+            setSelectOptions(exchangeRoom, rooms, "Select Room", "room_no", "room_no");
+        } catch (error) {
+            console.error(error);
+            setError(exchangeRoom, "Unable to Load");
+        }
+    }
+
+    async function loadExchangeStudents() {
+        if (
+            !hasElement(exchangeHostel) ||
+            !hasElement(exchangeRoom) ||
+            !hasElement(exchangeStudent)
+        ) {
+            return;
+        }
+
+        const hostel = exchangeHostel.value.trim();
+        const room = exchangeRoom.value.trim();
+
+        resetExchangeStudents();
+
+        if (hostel === "" || room === "") {
+            return;
+        }
+
+        setLoading(exchangeStudent, "Loading...");
+
+        try {
+            const students = await fetchJson(
+                `/get_students/${encodeURIComponent(hostel)}/${encodeURIComponent(room)}`
+            );
+
+            studentsById.clear();
+
+            students.forEach((student) => {
+                studentsById.set(String(student.id), student);
+            });
+
+            setSelectOptions(exchangeStudent, students, "Select Student", "id", "name");
+        } catch (error) {
+            console.error(error);
+            setError(exchangeStudent, "Unable to Load");
+        }
+    }
+
+    function showStudentPreview() {
+        if (!hasElement(preview) || !hasElement(exchangeStudent)) {
+            return;
+        }
+
+        const selectedId = exchangeStudent.value;
+        const student = studentsById.get(String(selectedId));
+
+        if (!student) {
+            showEmptyPreview();
+            return;
+        }
+
+        preview.innerHTML = `
+            <div class="preview-row">
+                <strong>Name:</strong>
+                <span>${escapeHtml(student.name || "-")}</span>
+            </div>
+            <div class="preview-row">
+                <strong>Student ID:</strong>
+                <span>${escapeHtml(student.student_id || "-")}</span>
+            </div>
+            <div class="preview-row">
+                <strong>Course:</strong>
+                <span>${escapeHtml(student.course || "-")}</span>
+            </div>
+            <div class="preview-row">
+                <strong>Branch:</strong>
+                <span>${escapeHtml(student.branch || "-")}</span>
+            </div>
+            <div class="preview-row">
+                <strong>Year:</strong>
+                <span>${escapeHtml(student.year || "-")}</span>
+            </div>
+            <div class="preview-row">
+                <strong>Room:</strong>
+                <span>${escapeHtml(student.room_no || exchangeRoom.value || "-")}</span>
+            </div>
+        `;
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function setSectionFields(section, enabled) {
+        if (!hasElement(section)) {
+            return;
+        }
+
+        section
+            .querySelectorAll("input, select, textarea")
+            .forEach((field) => {
+                field.disabled = !enabled;
+            });
+    }
+
+    function setRequired(field, required) {
+        if (hasElement(field)) {
+            field.required = required;
+        }
+    }
+
+    function ensureHiddenField(name) {
+        let field = form.querySelector(`input[type="hidden"][name="${name}"]`);
+
+        if (!field) {
+            field = document.createElement("input");
+            field.type = "hidden";
+            field.name = name;
+            form.appendChild(field);
+        }
+
+        return field;
+    }
+
+    function removeHiddenField(name) {
+        const field = form.querySelector(`input[type="hidden"][name="${name}"]`);
+
+        if (field) {
+            field.remove();
+        }
+    }
+
+    function syncExchangeAliases() {
+        if (!hasElement(form)) {
+            return;
+        }
+
+        if (!isExchangeMode()) {
+            removeHiddenField("requested_hostel");
+            removeHiddenField("requested_room");
+            removeHiddenField("requested_floor");
+            removeHiddenField("exchange_student_name");
+            return;
+        }
+
+        ensureHiddenField("requested_hostel").value = exchangeHostel.value;
+        ensureHiddenField("requested_room").value = exchangeRoom.value;
+        ensureHiddenField("requested_floor").value = exchangeFloor.value;
+
+        const selectedStudent = studentsById.get(String(exchangeStudent.value));
+        ensureHiddenField("exchange_student_name").value = selectedStudent
+            ? selectedStudent.name
+            : "";
+    }
+
+    function toggleRequestType() {
+        const exchange = isExchangeMode();
+
+        if (hasElement(moveSection)) {
+            moveSection.style.display = exchange ? "none" : "block";
+        }
+
+        if (hasElement(exchangeSection)) {
+            exchangeSection.style.display = exchange ? "block" : "none";
+        }
+
+        setSectionFields(moveSection, !exchange);
+        setSectionFields(exchangeSection, exchange);
+
+        setRequired(requestedHostel, !exchange);
+        setRequired(requestedFloor, !exchange && hasElement(requestedFloor));
+        setRequired(requestedRoom, !exchange);
+
+        setRequired(exchangeHostel, exchange);
+        setRequired(exchangeFloor, exchange);
+        setRequired(exchangeRoom, exchange);
+        setRequired(exchangeStudent, exchange);
+
+        syncExchangeAliases();
+    }
+
+    function validateForm(event) {
+        if (!hasElement(form)) {
+            return;
+        }
+
+        syncExchangeAliases();
+
+        if (isExchangeMode()) {
+            if (!exchangeHostel.value) {
+                event.preventDefault();
+                showMessage("Please select exchange hostel.");
+                exchangeHostel.focus();
+                return;
+            }
+
+            if (!exchangeFloor.value) {
+                event.preventDefault();
+                showMessage("Please select exchange floor.");
+                exchangeFloor.focus();
+                return;
+            }
+
+            if (!exchangeRoom.value) {
+                event.preventDefault();
+                showMessage("Please select exchange room.");
+                exchangeRoom.focus();
+                return;
+            }
+
+            if (!exchangeStudent.value) {
+                event.preventDefault();
+                showMessage("Please select exchange student.");
+                exchangeStudent.focus();
+                return;
+            }
+        } else {
+            if (!requestedHostel.value) {
+                event.preventDefault();
+                showMessage("Please select requested hostel.");
+                requestedHostel.focus();
+                return;
+            }
+
+            if (hasElement(requestedFloor) && !requestedFloor.value) {
+                event.preventDefault();
+                showMessage("Please select requested floor.");
+                requestedFloor.focus();
+                return;
+            }
+
+            if (!requestedRoom.value) {
+                event.preventDefault();
+                showMessage("Please select requested room.");
+                requestedRoom.focus();
+                return;
+            }
+        }
+
+        if (hasElement(reason) && reason.value.trim() === "") {
+            event.preventDefault();
+            showMessage("Please enter reason.");
             reason.focus();
-
-            e.preventDefault();
-
-            return;
-
         }
+    }
 
-        const button =
-            document.querySelector(".submit-btn");
+    if (hasElement(moveRadio)) {
+        moveRadio.addEventListener("change", toggleRequestType);
+    }
 
-        button.disabled = true;
+    if (hasElement(exchangeRadio)) {
+        exchangeRadio.addEventListener("change", toggleRequestType);
+    }
 
-        button.innerHTML =
-            '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+    if (hasElement(requestedHostel)) {
+        requestedHostel.addEventListener("change", () => {
+            loadFloors(requestedHostel, requestedFloor, resetMoveRooms);
 
-    });
+            if (!hasElement(requestedFloor)) {
+                loadMoveRooms();
+            }
+        });
+    }
 
+    if (hasElement(requestedFloor)) {
+        requestedFloor.addEventListener("change", loadMoveRooms);
+    }
+
+    if (hasElement(exchangeHostel)) {
+        exchangeHostel.addEventListener("change", () => {
+            loadFloors(exchangeHostel, exchangeFloor, resetExchangeRooms);
+        });
+    }
+
+    if (hasElement(exchangeFloor)) {
+        exchangeFloor.addEventListener("change", loadExchangeRooms);
+    }
+
+    if (hasElement(exchangeRoom)) {
+        exchangeRoom.addEventListener("change", loadExchangeStudents);
+    }
+
+    if (hasElement(exchangeStudent)) {
+        exchangeStudent.addEventListener("change", () => {
+            showStudentPreview();
+            syncExchangeAliases();
+        });
+    }
+
+    if (hasElement(form)) {
+        form.addEventListener("submit", validateForm);
+    }
+
+    resetMoveRooms();
+    resetExchangeRooms();
+    toggleRequestType();
 });
