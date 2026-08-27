@@ -450,7 +450,7 @@ def warden_dashboard():
 
     )
 
-@app.route("/test_hostels")
+"""@app.route("/test_hostels")
 def test_hostels():
 
     hostels = Hostel.query.all()
@@ -462,7 +462,7 @@ def test_hostels():
             hostel.status
         )
 
-    return "Done"
+    return "Done"""
 
 @app.route("/warden_change_password", methods=["GET", "POST"])
 def warden_change_password():
@@ -1140,7 +1140,13 @@ def room_change_request():
 
         requested_hostel=requested_hostel,
 
+        exchange_student_id=request.form.get("exchange_student_id"),
+        
+        exchange_student_name=request.form.get("exchange_student_name"),
+
         requested_room=requested_room,
+
+        request_type=request.form["request_type"],
 
         requested_room_id=(
             requested_room_data.id
@@ -1166,12 +1172,15 @@ def room_change_request():
         )
 
     # ----------------------------
-    # Load Hostels
+    # Load Only Same Hostel Type
     # ----------------------------
 
-    hostels = db.session.query(
-        Room.hostel_name
-    ).distinct().all()
+    hostels = Hostel.query.filter_by(
+        hostel_type=student.hostel_type,
+        status="Active"
+    ).order_by(
+        Hostel.hostel_name.asc()
+    ).all()
 
     return render_template(
 
@@ -1670,11 +1679,11 @@ def assign_room():
 
             room.status = "Available"
 
-        print("Room Hostel Type :", room.hostel_type)
+        """print("Room Hostel Type :", room.hostel_type)
         print("Room Hostel Name :", room.hostel_name)
 
         print("Student Hostel Type :", student.hostel_type)
-        print("Student Hostel Name :", student.hostel_name)
+        print("Student Hostel Name :", student.hostel_name)"""
 
         db.session.commit()
 
@@ -2162,7 +2171,7 @@ def check_rooms():
 
     return jsonify(data)
 
-@app.route("/get_floors/<hostel_name>")
+"""@app.route("/get_floors/<hostel_name>")
 def get_floors(hostel_name):
 
     rooms = Room.query.filter_by(
@@ -2178,7 +2187,45 @@ def get_floors(hostel_name):
         if room.floor not in floors:
             floors.append(room.floor)
 
+    return jsonify(floors)"""
+
+@app.route("/get_floors/<hostel_name>")
+def get_floors(hostel_name):
+
+    print("Hostel received:", hostel_name)
+
+    rooms = Room.query.filter_by(
+        hostel_name=hostel_name
+    ).order_by(
+        Room.floor.asc()
+    ).all()
+
+    print("Rooms Found:", len(rooms))
+
+    for room in rooms:
+        print(room.room_no, room.hostel_name, room.floor)
+
+    floors = []
+
+    for room in rooms:
+        if room.floor not in floors:
+            floors.append(room.floor)
+
     return jsonify(floors)
+
+"""@app.route("/debug_rooms")
+def debug_rooms():
+
+    rooms = Room.query.all()
+
+    for room in rooms:
+        print(
+            room.room_no,
+            room.hostel_name,
+            room.floor
+        )
+
+    return "Done"""
 
 @app.route("/get_available_rooms/<hostel_name>/<floor>")
 def get_available_rooms(hostel_name, floor):
@@ -2284,9 +2331,9 @@ def my_room_requests():
     )
 
 
-@app.route("/complaints")
+"""@app.route("/complaints")
 def complaints():
-    return "<h1>Complaints Page</h1>"
+    return "<h1>Complaints Page</h1>"""
 
 # ==========================================
 # View All Hostels
@@ -2340,10 +2387,68 @@ def update_hostel(hostel_id):
 
     hostel = Hostel.query.get_or_404(hostel_id)
 
-    hostel.hostel_name = request.form["hostel_name"].strip()
+    old_hostel_name = hostel.hostel_name
+
+    new_hostel_name = request.form["hostel_name"].strip()
+    existing_hostel = Hostel.query.filter(
+        Hostel.hostel_name == new_hostel_name,
+        Hostel.id != hostel.id
+    ).first()
+
+    if existing_hostel:
+        flash("Hostel name already exists!", "danger")
+        return redirect(url_for("view_hostels"))
+    
+    hostel.hostel_name = new_hostel_name
     hostel.hostel_type = request.form["hostel_type"]
     hostel.total_floors = int(request.form["total_floors"])
     hostel.status = request.form["status"]
+
+    if old_hostel_name != new_hostel_name:
+        Room.query.filter_by(
+            hostel_name=old_hostel_name
+        ).update(
+            {
+                "hostel_name": new_hostel_name
+            },
+            synchronize_session=False
+        )
+
+        Student.query.filter_by(
+            hostel_name=old_hostel_name
+        ).update(
+            {
+                "hostel_name": new_hostel_name
+            },
+            synchronize_session=False
+        )
+
+        Warden.query.filter_by(
+            hostel_name=old_hostel_name
+        ).update(
+            {
+                "hostel_name": new_hostel_name
+            },
+            synchronize_session=False
+        )
+
+        RoomChangeRequest.query.filter_by(
+            current_hostel=old_hostel_name
+        ).update(
+            {
+                "current_hostel": new_hostel_name
+            },
+            synchronize_session=False
+        )
+
+        RoomChangeRequest.query.filter_by(
+            requested_hostel=old_hostel_name
+        ).update(
+            {
+                "requested_hostel": new_hostel_name
+            },
+            synchronize_session=False
+        )
 
     db.session.commit()
 
@@ -2355,6 +2460,33 @@ def update_hostel(hostel_id):
 def delete_hostel(hostel_id):
 
     hostel = Hostel.query.get_or_404(hostel_id)
+
+    # Count related data
+
+    room_count = Room.query.filter_by(
+        hostel_name=hostel.hostel_name
+    ).count()
+
+    student_count = Student.query.filter_by(
+        hostel_name=hostel.hostel_name
+    ).count()
+
+    warden_count = Warden.query.filter_by(
+        hostel_name=hostel.hostel_name
+    ).count()
+
+    if room_count > 0 or student_count > 0 or warden_count > 0:
+
+        flash(
+            f"Cannot delete hostel. "
+            f"Rooms: {room_count}, "
+            f"Students: {student_count}, "
+            f"Wardens: {warden_count}. "
+            f"Please remove all related data first.",
+            "danger"
+        )
+
+        return redirect(url_for("view_hostels"))
 
     db.session.delete(hostel)
     db.session.commit()
@@ -2387,6 +2519,12 @@ def approve_room_request(id):
 
     request_data = RoomChangeRequest.query.get_or_404(id)
 
+    # ==========================================
+    # Request Type
+    # ==========================================
+
+    request_type = request_data.request_type
+
     if request_data.status != "Pending":
 
         flash(
@@ -2406,116 +2544,237 @@ def approve_room_request(id):
         request_data.student_id
     )
 
-    # ----------------------------
-    # Old Room
-    # ----------------------------
+    # ==========================================
+    # MOVE TO VACANT ROOM
+    # ==========================================
 
-    old_room = Room.query.get(
-        request_data.current_room_id
-    )
+    if request_type == "move":
 
-    # ----------------------------
-    # New Room
-    # ----------------------------
+       # ----------------------------
+       # Old Room
+       # ----------------------------
 
-    new_room = Room.query.get(
-        request_data.requested_room_id
-    )
-
-    if not new_room:
-
-        flash(
-            "Requested room not found.",
-            "danger"
+        old_room = Room.query.get(
+            request_data.current_room_id
         )
 
-        return redirect(
-            url_for("view_room_change_requests")
+       # ----------------------------
+       # New Room
+       # ----------------------------
+
+        new_room = Room.query.get(
+            request_data.requested_room_id
         )
 
-    # ----------------------------
-    # Room Full Check
-    # ----------------------------
+        if not new_room:
 
-    if new_room.available <= 0:
+            flash(
+                "Requested room not found.",
+                "danger"
+            )
 
-        flash(
-            "Selected room is already full.",
-            "danger"
+            return redirect(
+                url_for("view_room_change_requests")
+            )
+
+        # ----------------------------
+        # Room Full Check
+        # ----------------------------
+
+        if new_room.available <= 0:
+
+            flash(
+                "Selected room is already full.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("view_room_change_requests")
+            )
+
+        try:
+
+            # ----------------------------
+            # Old Room Update
+            # ----------------------------
+
+            if old_room:
+
+                old_room.occupied -= 1
+                old_room.available += 1
+
+                if old_room.available > 0:
+                    old_room.status = "Available"
+
+            # ----------------------------
+            # New Room Update
+            # ----------------------------
+
+            new_room.occupied += 1
+            new_room.available -= 1
+
+            if new_room.available == 0:
+
+                new_room.status = "Full"
+
+            else:
+
+                new_room.status = "Available"
+
+            # ----------------------------
+            # Student Update
+            # ----------------------------
+
+            student.hostel_name = new_room.hostel_name
+
+            student.hostel_type = new_room.hostel_type
+
+            student.room_no = new_room.room_no
+
+            student.room_id = new_room.id
+
+            # ----------------------------
+            # Request Update
+            # ----------------------------
+
+            request_data.status = "Approved"
+
+            request_data.warden_remark = "Approved by Warden"
+
+            db.session.commit()
+
+            flash(
+                "Room change request approved successfully.",
+                "success"
+            )
+
+            return redirect(
+                url_for("view_room_change_requests")
+            )
+
+        except Exception as e:
+
+            db.session.rollback()
+
+            flash(
+                f"Error : {e}",
+                "danger"
+            )
+
+            return redirect(
+                url_for("view_room_change_requests")
+            )
+
+    elif request_type == "exchange":
+
+        # ==========================================
+        # Student A (Request Sender)
+        # ==========================================
+
+        student_a = Student.query.get_or_404(
+            request_data.student_id
         )
 
-        return redirect(
-            url_for("view_room_change_requests")
+        # ==========================================
+        # Student B (Selected Student)
+        # ==========================================
+
+        student_b = Student.query.get_or_404(
+            request_data.exchange_student_id
         )
 
-    try:
+        # ==========================================
+        # Current Rooms
+        # ==========================================
 
-        # ----------------------------
-        # Old Room Update
-        # ----------------------------
-
-        if old_room:
-
-            old_room.occupied -= 1
-            old_room.available += 1
-
-            if old_room.available > 0:
-                old_room.status = "Available"
-
-        # ----------------------------
-        # New Room Update
-        # ----------------------------
-
-        new_room.occupied += 1
-        new_room.available -= 1
-
-        if new_room.available == 0:
-
-            new_room.status = "Full"
-
-        else:
-
-            new_room.status = "Available"
-
-        # ----------------------------
-        # Student Update
-        # ----------------------------
-
-        student.hostel_name = new_room.hostel_name
-
-        student.hostel_type = new_room.hostel_type
-
-        student.room_no = new_room.room_no
-
-        student.room_id = new_room.id
-
-        # ----------------------------
-        # Request Update
-        # ----------------------------
-
-        request_data.status = "Approved"
-
-        request_data.warden_remark = "Approved by Warden"
-
-        db.session.commit()
-
-        flash(
-            "Room change request approved successfully.",
-            "success"
+        room_a = Room.query.get_or_404(
+            student_a.room_id
         )
 
-    except Exception as e:
-
-        db.session.rollback()
-
-        flash(
-            f"Error : {e}",
-            "danger"
+        room_b = Room.query.get_or_404(
+            student_b.room_id
         )
 
-    return redirect(
-        url_for("view_room_change_requests")
-    )
+        # Cannot exchange with yourself
+        if student_a.id == student_b.id:
+
+            flash(
+                "You cannot exchange with yourself.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("view_room_change_requests")
+            )
+
+        try:
+
+            # ==========================================
+            # Backup Student A
+            # ==========================================
+
+            hostel_a = student_a.hostel_name
+            hostel_type_a = student_a.hostel_type
+            room_no_a = student_a.room_no
+            room_id_a = student_a.room_id
+
+            # ==========================================
+            # Backup Student B
+            # ==========================================
+
+            hostel_b = student_b.hostel_name
+            hostel_type_b = student_b.hostel_type
+            room_no_b = student_b.room_no
+            room_id_b = student_b.room_id
+
+            # ==========================================
+            # Student A -> Student B Room
+            # ==========================================
+
+            student_a.hostel_name = hostel_b
+            student_a.hostel_type = hostel_type_b
+            student_a.room_no = room_no_b
+            student_a.room_id = room_id_b
+
+            # ==========================================
+            # Student B -> Student A Room
+            # ==========================================
+
+            student_b.hostel_name = hostel_a
+            student_b.hostel_type = hostel_type_a
+            student_b.room_no = room_no_a
+            student_b.room_id = room_id_a
+
+            # ==========================================
+            # Request Status
+            # ==========================================
+
+            request_data.status = "Approved"
+            request_data.warden_remark = "Approved by Warden"
+
+            db.session.commit()
+
+            flash(
+                "Room exchange completed successfully.",
+                "success"
+            )
+
+            return redirect(
+                url_for("view_room_change_requests")
+            )
+
+        except Exception as e:
+
+            db.session.rollback()
+
+            flash(
+                f"Error : {e}",
+                "danger"
+            )
+
+            return redirect(
+                url_for("view_room_change_requests")
+            )
 
 
 
@@ -2529,6 +2788,7 @@ def reject_room_request(id):
         return redirect(url_for("warden_login"))
 
     request_data = RoomChangeRequest.query.get_or_404(id)
+    
 
     if request_data.status != "Pending":
 

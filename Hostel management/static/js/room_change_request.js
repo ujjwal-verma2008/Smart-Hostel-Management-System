@@ -347,6 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
             removeHiddenField("requested_room");
             removeHiddenField("requested_floor");
             removeHiddenField("exchange_student_name");
+            removeHiddenField("exchange_student_id");
             return;
         }
 
@@ -357,6 +358,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const selectedStudent = studentsById.get(String(exchangeStudent.value));
         ensureHiddenField("exchange_student_name").value = selectedStudent
             ? selectedStudent.name
+            : "";
+
+        ensureHiddenField("exchange_student_id").value =
+            selectedStudent 
+            ? selectedStudent.id 
             : "";
     }
 

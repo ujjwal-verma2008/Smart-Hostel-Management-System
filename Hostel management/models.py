@@ -262,6 +262,23 @@ class RoomChangeRequest(db.Model):
         nullable=True
     )
 
+    request_type = db.Column(
+        db.String(20),
+        nullable=False,
+        default="move"
+    )
+
+    exchange_student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("students.id"),
+        nullable=True
+    )
+
+    exchange_student_name = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
     # Reason
     reason = db.Column(
         db.Text,
@@ -289,10 +306,16 @@ class RoomChangeRequest(db.Model):
     # Relationship
     student = db.relationship(
         "Student",
+        foreign_keys=[student_id],
         backref=db.backref(
             "room_change_requests",
             cascade="all, delete-orphan"
         )
+    )
+
+    exchange_student = db.relationship(
+        "Student",
+        foreign_keys=[exchange_student_id]
     )
     
 
