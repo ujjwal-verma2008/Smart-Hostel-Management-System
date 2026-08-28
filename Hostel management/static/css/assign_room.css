@@ -552,3 +552,27 @@ body{
     }
 
 }
+/* ==========================================
+   Student Filter Section
+========================================== */
+
+#genderFilter,
+#courseFilter,
+#studentSelect{
+    width:100%;
+}
+
+
+/* ==========================================
+   Responsive
+========================================== */
+
+@media (max-width:768px){
+
+    #genderFilter,
+    #courseFilter,
+    #studentSelect{
+        width:100%;
+    }
+
+}

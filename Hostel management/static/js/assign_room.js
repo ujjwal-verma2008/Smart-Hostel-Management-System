@@ -10,6 +10,19 @@ const occupied = document.getElementById("occupied");
 const available = document.getElementById("available");
 
 // ===============================
+// Filter Elements
+// ===============================
+
+const genderFilter =
+    document.getElementById("genderFilter");
+
+const courseFilter =
+    document.getElementById("courseFilter");
+
+const studentSelect =
+    document.getElementById("studentSelect");
+
+// ===============================
 // Show Room Details
 // ===============================
 
@@ -110,11 +123,156 @@ document.querySelector(".reset-btn").addEventListener("click", function (e) {
 });
 
 // ===============================
+// Load Students
+// ===============================
+
+async function loadStudents() {
+
+    if (
+        genderFilter.value === "" ||
+        courseFilter.value === ""
+    ) {
+
+        studentSelect.innerHTML = `
+            <option value="">
+                -- Select Student --
+            </option>
+        `;
+
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(
+
+                `/get_assign_students/${genderFilter.value}/${courseFilter.value}`
+
+            );
+
+        const students =
+            await response.json();
+
+        studentSelect.innerHTML = `
+            <option value="">
+                -- Select Student --
+            </option>
+        `;
+
+        students.forEach(student => {
+
+            studentSelect.innerHTML += `
+                <option value="${student.id}">
+                    ${student.student_id} - ${student.name}
+                </option>
+            `;
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+// ===============================
+// Load Rooms
+// ===============================
+
+async function loadRooms() {
+
+    if (genderFilter.value === "") {
+
+        roomSelect.innerHTML = `
+            <option value="">
+                -- Select Available Room --
+            </option>
+        `;
+
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                `/get_assign_rooms/${genderFilter.value}`
+            );
+
+        const rooms =
+            await response.json();
+
+        roomSelect.innerHTML = `
+            <option value="">
+                -- Select Available Room --
+            </option>
+        `;
+
+        rooms.forEach(room => {
+
+            roomSelect.innerHTML += `
+                <option
+                    value="${room.id}"
+
+                    data-hostel="${room.hostel_name}"
+                    data-capacity="${room.capacity}"
+                    data-occupied="${room.occupied}"
+                    data-available="${room.available}"
+
+                >
+                    ${room.room_no}
+                    |
+                    ${room.hostel_name}
+                    |
+                    ${room.available} Beds Available
+                </option>
+            `;
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+// ===============================
+// Filters
+// ===============================
+
+genderFilter.addEventListener(
+    "change",
+    function () {
+
+        loadStudents();
+        loadRooms();
+
+    }
+);
+
+courseFilter.addEventListener(
+    "change",
+    loadStudents
+);
+
+// ===============================
 // Page Loaded
 // ===============================
 
 window.addEventListener("load", function () {
 
     console.log("Assign Room Module Loaded Successfully.");
+
+    loadStudents();
+    loadRooms();
 
 });

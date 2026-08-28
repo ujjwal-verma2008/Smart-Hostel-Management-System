@@ -1704,6 +1704,106 @@ def assign_room():
 
     )
 
+@app.route("/get_assign_students/<gender>/<course>")
+def get_assign_students(gender, course):
+
+    query = Student.query.filter(
+        Student.room_id == None
+    )
+
+    # ==========================================
+    # Gender Filter
+    # ==========================================
+
+    if gender == "boys":
+
+        query = query.filter(
+            Student.gender == "Male"
+        )
+
+    elif gender == "girls":
+
+        query = query.filter(
+            Student.gender == "Female"
+        )
+
+    # both -> no filter
+
+    # ==========================================
+    # Course Filter
+    # ==========================================
+
+    if course == "mbbs":
+
+        query = query.filter(
+            Student.course == "MBBS"
+        )
+
+    elif course == "general":
+
+        query = query.filter(
+            Student.course != "MBBS"
+        )
+
+    students = query.order_by(
+        Student.name.asc()
+    ).all()
+
+    return jsonify([
+        {
+            "id": student.id,
+            "student_id": student.student_id,
+            "name": student.name
+        }
+        for student in students
+    ])
+
+@app.route("/get_assign_rooms/<gender>")
+def get_assign_rooms(gender):
+
+    # ==========================================
+    # Available Rooms
+    # ==========================================
+
+    query = Room.query.filter(
+        Room.available > 0
+    )
+
+    # ==========================================
+    # Gender Filter
+    # ==========================================
+
+    if gender == "boys":
+
+        query = query.filter(
+            Room.hostel_type == "boys"
+        )
+
+    elif gender == "girls":
+
+        query = query.filter(
+            Room.hostel_type == "girls"
+        )
+
+    # both -> no filter
+
+    rooms = query.order_by(
+        Room.hostel_name.asc(),
+        Room.floor.asc(),
+        Room.room_no.asc()
+    ).all()
+
+    return jsonify([
+        {
+            "id": room.id,
+            "room_no": room.room_no,
+            "hostel_name": room.hostel_name,
+            "floor": room.floor,
+            "available": room.available
+        }
+        for room in rooms
+    ])
+
 
 @app.route("/add_warden", methods=["GET", "POST"])
 def add_warden():

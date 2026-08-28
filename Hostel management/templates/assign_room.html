@@ -76,6 +76,75 @@
 
             <div class="form-grid">
 
+                <!-- ============================= -->
+                <!-- Gender Filter -->
+                <!-- ============================= -->
+
+                <div class="input-group">
+
+                    <label>
+                        <i class="fa-solid fa-venus-mars"></i>
+                            Select Student Type
+                    </label>
+
+                    <select
+                        id="genderFilter"
+                        name="gender_filter"
+                        required>
+
+                        <option value="">
+                            -- Select Student Type --
+                        </option>
+
+                        <option value="boys">
+                            Boys Only
+                        </option>
+
+                        <option value="girls">
+                            Girls Only
+                        </option>
+
+                        <option value="both">
+                            Boys & Girls
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- ============================= -->
+                <!-- Course Filter -->
+                <!-- ============================= -->
+
+                <div class="input-group">
+
+                    <label>
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        Select Course
+                    </label>
+
+                    <select
+                        id="courseFilter"
+                        name="course_filter"
+                        required>
+
+                        <option value="">
+                            -- Select Course --
+                        </option>
+
+                        <option value="general">
+                            All Streams Except MBBS
+                        </option>
+
+                        <option value="mbbs">
+                           Only MBBS
+                        </option>
+
+                    </select>
+
+                </div>
+
                 <div class="input-group">
 
                     <label>
@@ -86,7 +155,8 @@
 
                     </label>
 
-                    <select 
+                    <select
+                        id="studentSelect"
                         name="student_id"
                         required>
 
@@ -96,7 +166,7 @@
 
                         </option>
 
-                        {% for student in students %}
+                        <!--{% for student in students %}
 
                         <option value="{{ student.id }}">
 
@@ -104,7 +174,7 @@
 
                         </option>
 
-                        {% endfor %}
+                        {% endfor %}!-->
 
                     </select>
 
