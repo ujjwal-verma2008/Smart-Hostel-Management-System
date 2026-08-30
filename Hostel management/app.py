@@ -88,6 +88,186 @@ def admin_dashboard():
         username=session["admin_username"]
     )
 
+# ==========================================
+# Admin Change Password
+# ==========================================
+
+@app.route("/admin_change_password")
+def admin_change_password():
+
+    # ----------------------------
+    # Admin Login Check
+    # ----------------------------
+
+    if "admin_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("login")
+        )
+
+    admin = Admin.query.get_or_404(
+        session["admin_id"]
+    )
+
+    return render_template(
+        "admin_change_password.html",
+        admin=admin
+    )
+
+# ==========================================
+# Update Admin Password
+# ==========================================
+
+@app.route("/update_admin_password", methods=["POST"])
+def update_admin_password():
+
+    # ----------------------------
+    # Admin Login Check
+    # ----------------------------
+
+    if "admin_id" not in session:
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+           url_for("login")
+        )
+
+    # ----------------------------
+    # Get Admin
+    # ----------------------------
+
+    admin = Admin.query.get_or_404(
+        session["admin_id"]
+    )
+
+    # ----------------------------
+    # Form Data
+    # ----------------------------
+
+    current_password = request.form[
+        "current_password"
+    ]
+
+    new_password = request.form[
+        "new_password"
+    ].strip()
+
+    confirm_password = request.form[
+        "confirm_password"
+    ].strip()
+
+    # ----------------------------
+    # Current Password Check
+    # ----------------------------
+
+    if not bcrypt.check_password_hash(
+       admin.password,
+       current_password
+    ):
+
+        flash(
+            "Current password is incorrect.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("admin_change_password")
+        )
+
+    # ----------------------------
+    # New Password Match
+    # ----------------------------
+
+    if new_password != confirm_password:
+
+        flash(
+            "New password and confirm password do not match.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("admin_change_password")
+        )
+
+    # ----------------------------
+    # Same Password Check
+    # ----------------------------
+
+    if bcrypt.check_password_hash(
+       admin.password,
+       new_password
+    ):
+
+        flash(
+            "New password cannot be the same as the current password.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("admin_change_password")
+        )
+
+    # ----------------------------
+    # Empty Password Check
+    # ----------------------------
+
+    if len(new_password) < 8:
+
+        flash(
+            "Password must be at least 6 characters long.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("admin_change_password")
+        )
+
+    # ----------------------------
+    # Update Password
+    # ----------------------------
+
+    try:
+
+        admin.password = bcrypt.generate_password_hash(
+            new_password
+        ).decode("utf-8")
+
+        db.session.commit()
+
+        session.clear()
+
+        flash(
+            "Password updated successfully. Please login again.",
+            "success"
+        )
+
+        return redirect(
+            url_for("login")
+        )
+
+    except Exception as e:
+
+        db.session.rollback()
+
+        flash(
+            "Something went wrong while updating the password.",
+            "danger"
+        )
+
+        return redirect(
+            url_for("admin_change_password")
+        )
+
+
 # ---------------- LOGOUT ---------------- #
 
 @app.route("/logout")

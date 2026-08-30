@@ -105,16 +105,7 @@
                 <p>Allocate rooms to students</p>
 
             </a>
-            
-            <a href="{{ url_for('student_login') }}" class="card">
 
-                <div class="icon">🎓</div>
-
-                <h3>Student Login</h3>
-
-                <p>Login as Student</p>
-
-            </a>
 
             <a href="/add_warden" class="card">
 
@@ -125,8 +116,8 @@
                 <p>Create new hostel warden accounts.</p>
 
             </a>
-            
 
+            
             <a href="/view_warden" class="card">
 
                 <div class="icon">👀</div>
@@ -156,6 +147,22 @@
                 <h2>Complaints</h2>
 
                 <p>View and manage student complaints.</p>
+
+            </a>
+
+            <!-- ==========================================
+            Change Password
+            ========================================== -->
+
+            <a href="{{ url_for('admin_change_password') }}" class="card">
+
+               <div class="icon">🔐</div>
+
+               <h2>Change Password</h2>
+
+               <p>
+                   Change your administrator account password securely.
+                </p>
 
             </a>
 
