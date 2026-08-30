@@ -797,10 +797,7 @@ def view_complaint(id):
 
     )
 
-@app.route(
-    "/update_complaint_status/<int:id>",
-    methods=["POST"]
-)
+@app.route("/update_complaint_status/<int:id>",methods=["POST"])
 def update_complaint_status(id):
 
     # ----------------------------
@@ -831,6 +828,24 @@ def update_complaint_status(id):
     # ----------------------------
 
     complaint = Complaint.query.get_or_404(id)
+
+    # ------------------------------------
+    # Lock Completed Complaint
+    # ------------------------------------
+
+    if complaint.status in ["Resolved", "Closed"]:
+
+        flash(
+            "This complaint has already been completed and cannot be updated.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "view_complaint",
+                id=complaint.id
+            )
+        )
 
     # ----------------------------
     # Security Check
@@ -3171,10 +3186,7 @@ def admin_complaint_details(id):
 
     )
 
-@app.route(
-    "/update_admin_complaint/<int:id>",
-    methods=["POST"]
-)
+@app.route("/update_admin_complaint/<int:id>",methods=["POST"])
 def update_admin_complaint(id):
 
     # ------------------------------------
@@ -3197,6 +3209,29 @@ def update_admin_complaint(id):
     # ------------------------------------
 
     complaint = Complaint.query.get_or_404(id)
+
+    # ------------------------------------
+    # Lock Completed Complaint
+    # ------------------------------------
+
+    if complaint.status in ["Resolved", "Closed"]:
+
+        flash(
+            "This complaint has already been completed and cannot be updated.",
+            "warning"
+        )
+
+        return redirect(
+
+            url_for(
+
+                "admin_complaint_details",
+
+                id=complaint.id
+
+            )
+
+        )
 
     # ------------------------------------
     # Update Complaint

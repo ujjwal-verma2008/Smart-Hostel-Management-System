@@ -222,7 +222,11 @@
                             <textarea
                                 name="warden_remark"
                                 rows="5"
-                                placeholder="Write your remark...">{{ complaint.warden_remark or "" }}</textarea>
+                                placeholder="Write your remark..."
+                                {% if complaint.status in ["Resolved", "Closed"] %}
+                                    readonly
+                                {% endif %}
+                            >{{ complaint.warden_remark or "" }}</textarea>
 
                     </td>
 
@@ -231,6 +235,8 @@
             </table>
 
             <!-- Action Buttons -->
+             
+            {% if complaint.status not in ["Resolved", "Closed"] %}
 
             <div class="button-group">
 
@@ -270,18 +276,43 @@
 
                 </button>
 
+            </div>
+
+            {% else %}
+
+            <div class="complaint-completed">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                Complaint has been completed.
+
+                No further updates are allowed.
+
+            </div>
+
+            {% endif %}
+
+
+            </form>
+
+            <!-- ========================= -->
+            <!-- Back Button (Always Show) -->
+            <!-- ========================= -->
+
+            <div class="button-group">
+
                 <a href="{{ url_for('view_complaints') }}"
-                   class="back-btn">
+                  class="back-btn">
 
-                    <i class="fa-solid fa-arrow-left"></i>
+                  <i class="fa-solid fa-arrow-left"></i>
 
-                    Back
+                  Back
 
                 </a>
 
             </div>
 
-                    </form>
+
 
         </div>
 

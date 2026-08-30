@@ -264,7 +264,11 @@
                             <textarea
                                 name="admin_remark"
                                 rows="5"
-                                placeholder="Write your remark...">{{ complaint.admin_remark or "" }}</textarea>
+                                placeholder="Write your remark..."
+                                {% if complaint.status in ["Resolved", "Closed"] %}
+                                    readonly
+                                {% endif %}
+                            >{{ complaint.admin_remark or "" }}</textarea>
 
                     </td>
 
@@ -273,21 +277,26 @@
             </table>
 
             <!-- Action Buttons -->
-
+            
+            {% if complaint.status not in ["Resolved", "Closed"] %}
             <div class="button-group">
 
+            <!-- Resolve -->
+
                 <button
-                    type="submit"
-                    name="status"
-                    value="Resolved"
-                    class="resolve-btn">
+                   type="submit"
+                   name="status"
+                   value="Resolved"
+                   class="resolve-btn">
 
-                    <i class="fa-solid fa-circle-check"></i>
+                   <i class="fa-solid fa-circle-check"></i>
 
-                    Resolve
+                   Resolve
 
                 </button>
 
+            <!-- Reject -->
+ 
                 <button
                     type="submit"
                     name="status"
@@ -300,8 +309,28 @@
 
                 </button>
 
+            </div>
+
+            {% else %}
+
+            <div class="complaint-completed">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                Complaint has been completed.
+
+                No further updates are allowed.
+
+            </div>
+
+            {% endif %}
+
+            </form>
+
+            <div class="button-group">
+
                 <a href="{{ url_for('view_all_complaints') }}"
-                   class="back-btn">
+                    class="back-btn">
 
                     <i class="fa-solid fa-arrow-left"></i>
 
@@ -311,8 +340,7 @@
 
             </div>
 
-                        </form>
-
+        
         </div>
 
     </main>
