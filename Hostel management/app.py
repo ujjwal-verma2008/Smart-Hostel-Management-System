@@ -223,7 +223,7 @@ def update_admin_password():
     if len(new_password) < 8:
 
         flash(
-            "Password must be at least 6 characters long.",
+            "Password must be at least 8 characters long.",
             "warning"
         )
 
@@ -648,9 +648,19 @@ def test_hostels():
 def warden_change_password():
 
     if "warden_id" not in session:
-        return redirect("/warden_login")
 
-    warden = Warden.query.get(session["warden_id"])
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("warden_login")
+        )
+
+    warden = Warden.query.get_or_404(
+        session["warden_id"]
+    )
 
     if request.method == "POST":
 
@@ -659,6 +669,22 @@ def warden_change_password():
         new_password = request.form["new_password"]
 
         confirm_password = request.form["confirm_password"]
+
+        # Same Password Check
+
+        if check_password_hash(
+            warden.password,
+            new_password
+        ):
+
+            flash(
+                "New password cannot be the same as the old password.",
+                "warning"
+            )
+
+            return redirect(
+                url_for("warden_change_password")
+            )
 
         # Old Password Check
 
@@ -670,6 +696,17 @@ def warden_change_password():
             flash(
                 "Old Password is incorrect.",
                 "danger"
+            )
+
+            return redirect(
+                url_for("warden_change_password")
+            )
+        
+        if len(new_password) < 8:
+
+            flash(
+                "Password must be at least 8 characters long.",
+                "warning"
             )
 
             return redirect(
@@ -689,21 +726,36 @@ def warden_change_password():
                 url_for("warden_change_password")
             )
 
-        # Hash Password
+        try:
 
-        hashed_password = generate_password_hash(new_password)
+            warden.password = generate_password_hash(
+                new_password
+            )
 
-        warden.password = hashed_password
+            db.session.commit()
 
-        db.session.commit()
+        except Exception:
+
+            db.session.rollback()
+
+            flash(
+                "Something went wrong while updating the password.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("warden_change_password")
+            )
+
+        session.clear()
 
         flash(
-            "Password changed successfully!",
+            "Password changed successfully. Please login again.",
             "success"
         )
 
         return redirect(
-            url_for("warden_profile")
+            url_for("warden_login")
         )
 
     return render_template(
