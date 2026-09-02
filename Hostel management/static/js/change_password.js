@@ -1,6 +1,7 @@
-// ===============================
-// Change Password JavaScript
-// ===============================
+// ==========================================
+// Student Change Password
+// Production Version
+// ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -10,99 +11,153 @@ document.addEventListener("DOMContentLoaded", () => {
     const newPassword = document.getElementById("new_password");
     const confirmPassword = document.getElementById("confirm_password");
 
-    form.addEventListener("submit", function(event){
+    const passwordMessage = document.getElementById("passwordMessage");
 
-        // Current Password
-        if(currentPassword.value.trim() === ""){
+    // ==========================================
+    // Show / Hide Password
+    // ==========================================
 
-            alert("Please enter your current password.");
+    document.querySelectorAll(".toggle-password").forEach(button => {
 
-            currentPassword.focus();
+        button.addEventListener("click", () => {
 
-            event.preventDefault();
+            const input = document.getElementById(
+                button.dataset.target
+            );
 
-            return;
+            const icon = button.querySelector("i");
 
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+
+            } else {
+
+                input.type = "password";
+
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+
+            }
+
+        });
+
+    });
+
+    // ==========================================
+    // Password Match Validation
+    // ==========================================
+
+    function validatePasswords() {
+
+        if (confirmPassword.value === "") {
+
+            passwordMessage.textContent = "";
+            passwordMessage.className = "";
+
+            return true;
         }
 
-        // New Password
-        if(newPassword.value.trim() === ""){
+        if (newPassword.value === confirmPassword.value) {
 
-            alert("Please enter a new password.");
+            passwordMessage.textContent = "✓ Passwords match";
+            passwordMessage.className = "success";
 
-            newPassword.focus();
-
-            event.preventDefault();
-
-            return;
-
+            return true;
         }
 
-        // Minimum Length
-        if(newPassword.value.length < 8){
+        passwordMessage.textContent = "✗ Passwords do not match";
+        passwordMessage.className = "error";
 
-            alert("New password must be at least 8 characters long.");
+        return false;
+    }
 
-            newPassword.focus();
+    newPassword.addEventListener(
+        "input",
+        validatePasswords
+    );
+
+    confirmPassword.addEventListener(
+        "input",
+        validatePasswords
+    );
+
+    // ==========================================
+    // Form Validation
+    // ==========================================
+
+    form.addEventListener("submit", function (event) {
+
+        // Empty Fields
+
+        if (
+            currentPassword.value.trim() === "" ||
+            newPassword.value.trim() === "" ||
+            confirmPassword.value.trim() === ""
+        ) {
 
             event.preventDefault();
 
-            return;
+            alert("Please fill all required fields.");
 
+            return;
+        
         }
 
-        // Confirm Password
-        if(confirmPassword.value.trim() === ""){
+        // Password Length
 
-            alert("Please confirm your new password.");
-
-            confirmPassword.focus();
+        if (newPassword.value.length < 8) {
 
             event.preventDefault();
 
-            return;
+            alert("Password must be at least 8 characters long.");
 
+            return;
+        
         }
 
         // Password Match
-        if(newPassword.value !== confirmPassword.value){
 
-            alert("New Password and Confirm Password do not match.");
-
-            confirmPassword.focus();
+        
+        
+        if (!validatePasswords()) {
 
             event.preventDefault();
 
-            return;
+        
+        alert("New Password and Confirm Password do not match.");
 
+            return;
+        
         }
 
-        // Same Password Check
-        if(currentPassword.value === newPassword.value){
+        // Same Password
 
-            alert("New password must be different from the current password.");
-
-            newPassword.focus();
+        if (currentPassword.value === newPassword.value) {
 
             event.preventDefault();
 
-            return;
+            alert("New password cannot be the same as the current password.");
 
+            return;
+        
         }
 
         // Confirmation
+
         const confirmUpdate = confirm(
             "Are you sure you want to change your password?"
         );
 
-        if(!confirmUpdate){
+        if (!confirmUpdate) {
 
             event.preventDefault();
-
-            return;
-
+        
         }
-
+    
     });
 
 });

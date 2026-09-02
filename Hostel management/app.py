@@ -342,7 +342,15 @@ def student_logout():
 def change_password():
 
     if "student_id" not in session:
-        return redirect("/student_login")
+
+        flash(
+            "Please login first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("student_login")
+        )
 
     student = Student.query.get_or_404(session["student_id"])
 
@@ -363,7 +371,9 @@ def change_password():
                 "danger"
             )
 
-            return redirect("/change_password")
+            return redirect(
+                url_for("change_password")
+            )
 
         # Check new password match
         if new_password != confirm_password:
@@ -373,7 +383,9 @@ def change_password():
                 "danger"
             )
 
-            return redirect("/change_password")
+            return redirect(
+                url_for("change_password")
+            )
 
         # Prevent same password
         if bcrypt.check_password_hash(
@@ -387,22 +399,50 @@ def change_password():
             )
 
             return redirect("/change_password")
+        
+        if len(new_password) < 8:
+
+            flash(
+                "Password must be at least 8 characters long.",
+                "warning"
+            )
+
+            return redirect(
+                url_for("change_password")
+            )
 
         # Hash new password
-        hashed_password = bcrypt.generate_password_hash(
-            new_password
-        ).decode("utf-8")
+        try:
 
-        student.password = hashed_password
+            student.password = bcrypt.generate_password_hash(
+                new_password
+            ).decode("utf-8")
 
-        db.session.commit()
+            db.session.commit()
+
+        except Exception:
+
+            db.session.rollback()
+
+            flash(
+                "Something went wrong while updating the password.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("change_password")
+            )
+
+        session.clear()
 
         flash(
-            "Password changed successfully!",
+            "Password changed successfully. Please login again.",
             "success"
         )
 
-        return redirect("/student_dashboard")
+        return redirect(
+            url_for("student_login")
+        )
 
     return render_template("change_password.html")
 
