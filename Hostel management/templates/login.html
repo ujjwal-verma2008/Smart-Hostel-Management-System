@@ -11,6 +11,9 @@
     <title>HostelMS Login</title>
 
     <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <link rel="stylesheet"
           href="{{ url_for('static', filename='css/login.css') }}">
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
@@ -39,16 +42,28 @@
 
     <div class="right">
 
-        <form method="POST">
+        <form action="{{ url_for('login') }}" method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <h2>Login</h2>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash-message {{ category }}">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
 
             <div class="input-box">
 
-                <label>Username</label>
+                <label for="username">Username</label>
 
                 <input
                     type="text"
+                    id="username"
                     name="username"
                     placeholder="Enter Username"
                     required>
@@ -57,7 +72,7 @@
 
             <div class="input-box">
 
-                <label>Password</label>
+                <label for="password">Password</label>
 
                 <div class="password-box">
 
@@ -72,7 +87,7 @@
                         type="button"
                         id="togglePassword">
 
-                        👁
+                        <i class="fas fa-eye"></i>
 
                     </button>
 

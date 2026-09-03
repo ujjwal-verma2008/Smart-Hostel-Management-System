@@ -38,49 +38,64 @@
                 {% endif %}
             {% endwith %}
 
-            <form action="/warden_login" method="POST">
+            <form action="{{ url_for('warden_login') }}" method="POST">
+
+                <input
+                   type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
                 <div class="input-group">
 
-                    <label>Username</label>
+                    <label for="username">Username</label>
 
                     <input
                         type="text"
                         name="username"
+                        id="username"
+                        autocomplete="username"
                         placeholder="Enter Username"
                         required
                     >
 
                 </div>
 
-                <div class="input-group">
-
-                    <label>Password</label>
+                <div class="password-box">
 
                     <input
-                        type="password"
-                        name="password"
-                        placeholder="Enter Password"
-                        required
-                    >
+                       type="password"
+                       id="password"
+                       name="password"
+                       autocomplete="current-password"
+                       placeholder="Enter Password"
+                       required>
 
-                    
+                    <button
+                        type="button"
+                        id="togglePassword">
+
+                        <i class="fas fa-eye"></i>
+
+                    </button>
 
                 </div>
 
-                <button type="submit">
+                <button
+                        class="login-btn"
+                        type="submit">
 
-                    <i class="fa-solid fa-right-to-bracket"></i>
+                        <i class="fa-solid fa-right-to-bracket"></i>
 
-                    Login
+                        Login
 
-                </button>
+                    </button>
+ 
 
             </form>
 
             <div class="back-home">
 
-                <a href="/">
+                <a href="{{ url_for('home') }}">
 
                     <i class="fa-solid fa-arrow-left"></i>
 

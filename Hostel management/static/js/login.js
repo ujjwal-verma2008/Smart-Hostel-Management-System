@@ -1,101 +1,139 @@
-/* ===========================================
+/* ==========================================
    SMART HOSTEL MANAGEMENT SYSTEM
-   LOGIN PAGE
-=========================================== */
+   LOGIN PAGE - PRODUCTION VERSION
+========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    /* ============================
-       SHOW / HIDE PASSWORD
-    ============================ */
-
-    const password = document.getElementById("password");
-    const togglePassword = document.getElementById("togglePassword");
-
-    togglePassword.addEventListener("click", () => {
-
-        if (password.type === "password") {
-
-            password.type = "text";
-            togglePassword.innerHTML = "🙈";
-
-        }
-
-        else {
-
-            password.type = "password";
-            togglePassword.innerHTML = "👁";
-
-        }
-
-    });
-
-
-    /* ============================
-       INPUT FOCUS EFFECT
-    ============================ */
-
-    const inputs = document.querySelectorAll("input");
-
-    inputs.forEach(input => {
-
-        input.addEventListener("focus", () => {
-
-            input.style.borderColor = "#0d6efd";
-
-        });
-
-        input.addEventListener("blur", () => {
-
-            input.style.borderColor = "#ccc";
-
-        });
-
-    });
-
-
-    /* ============================
-       LOGIN BUTTON ANIMATION
-    ============================ */
-
-    const loginBtn = document.querySelector(".login-btn");
-
-    loginBtn.addEventListener("mouseenter", () => {
-
-        loginBtn.style.transform = "scale(1.03)";
-
-    });
-
-    loginBtn.addEventListener("mouseleave", () => {
-
-        loginBtn.style.transform = "scale(1)";
-
-    });
-
-
-    /* ============================
-       FORM VALIDATION
-    ============================ */
+    // ==========================================
+    // ELEMENTS
+    // ==========================================
 
     const form = document.querySelector("form");
 
-    form.addEventListener("submit", (event) => {
+    const username = document.getElementById("username");
 
-        const username = document.querySelector("input[name='username']").value.trim();
+    const password = document.getElementById("password");
 
-        const passwordValue = document.querySelector("input[name='password']").value.trim();
+    const togglePassword = document.getElementById("togglePassword");
 
-        if (username === "" || passwordValue === "") {
+    // ==========================================
+    // SHOW / HIDE PASSWORD
+    // ==========================================
 
-            event.preventDefault();
+    if (togglePassword && password) {
 
-            alert("Please enter both Username and Password.");
+        togglePassword.addEventListener("click", () => {
 
-            return;
+            const icon = togglePassword.querySelector("i");
 
-        }
+            if (password.type === "password") {
 
-        console.log("Login request sent to Flask backend...");
+                password.type = "text";
+
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+
+            }
+
+            else {
+
+                password.type = "password";
+
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+
+            }
+
+        });
+
+    }
+
+    // ==========================================
+    // FORM VALIDATION
+    // ==========================================
+
+    if (form) {
+
+        form.addEventListener("submit", (event) => {
+
+            const usernameValue = username.value.trim();
+
+            const passwordValue = password.value.trim();
+
+            if (usernameValue === "") {
+
+                event.preventDefault();
+
+                alert("Please enter your username.");
+
+                username.focus();
+
+                return;
+
+            }
+
+            if (usernameValue.length < 3) {
+
+                event.preventDefault();
+
+                alert("Username must contain at least 3 characters.");
+
+                username.focus();
+
+                return;
+
+            }
+
+            if (passwordValue === "") {
+
+                event.preventDefault();
+
+                alert("Please enter your password.");
+
+                password.focus();
+
+                return;
+
+            }
+
+            if (passwordValue.length < 8) {
+
+                event.preventDefault();
+
+                alert("Password must be at least 8 characters long.");
+
+                password.focus();
+
+                return;
+
+            }
+
+        });
+
+    }
+
+    // ==========================================
+    // REMOVE FLASH MESSAGE
+    // ==========================================
+
+    const flashMessages = document.querySelectorAll(".flash-message");
+
+    flashMessages.forEach((message) => {
+
+        setTimeout(() => {
+
+            message.style.transition = "opacity 0.5s ease";
+
+            message.style.opacity = "0";
+
+            setTimeout(() => {
+
+                message.remove();
+
+            }, 500);
+
+        }, 4000);
 
     });
 

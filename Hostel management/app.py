@@ -1,11 +1,13 @@
 from flask import Flask, render_template, request, redirect, session, flash, url_for
 import os
-from flask import flash
+from flask import Flask
 from werkzeug.utils import secure_filename
 from config import Config
 from database import db
 from models import Admin, Student, Warden, Room, Notice, Complaint, Hostel
 from flask_bcrypt import Bcrypt
+from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import generate_csrf
 from flask import jsonify
 from sqlalchemy import func
 from models import RoomChangeRequest
@@ -19,6 +21,12 @@ bcrypt = Bcrypt(app)
 
 # Configuration
 app.config.from_object(Config)
+
+csrf = CSRFProtect(app)
+
+@app.context_processor
+def inject_csrf_token():
+    return dict(csrf_token=generate_csrf)
 
 
 # Database Initialize
