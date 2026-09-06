@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // ==========================
+// ==========================
 // Live Password Match Check
 // ==========================
 
