@@ -36,6 +36,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    // ==========================
+// Live Password Match Check
+// ==========================
+
+const newPassword = document.getElementById("newPassword");
+const confirmPassword = document.getElementById("confirmPassword");
+
+const matchMessage = document.createElement("div");
+matchMessage.className = "password-match-message";
+
+confirmPassword.parentElement.parentElement.appendChild(matchMessage);
+
+function checkPasswordMatch() {
+
+    if (confirmPassword.value === "") {
+
+        matchMessage.textContent = "";
+        return;
+
+    }
+
+    if (newPassword.value === confirmPassword.value) {
+
+        matchMessage.innerHTML = "✔ Passwords match";
+        matchMessage.style.color = "#16a34a";
+
+    } else {
+
+        matchMessage.innerHTML = "✖ Passwords do not match";
+        matchMessage.style.color = "#dc2626";
+
+    }
+
+}
+
+newPassword.addEventListener("input", checkPasswordMatch);
+confirmPassword.addEventListener("input", checkPasswordMatch);
+
 
     // ==========================
     // Password Match Validation
