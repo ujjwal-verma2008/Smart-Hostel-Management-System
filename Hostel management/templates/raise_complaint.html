@@ -113,21 +113,29 @@
 
         <div class="form-card">
 
-            <form method="POST">
+            <form
+                action="{{ url_for('raise_complaint') }}"
+                method="POST">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}">
                 <!-- Complaint Against -->
 
                 <div class="form-group">
 
-                <label>
+                <label for="complaintAgainst">
                     <i class="fa-solid fa-user-shield"></i>
                     Complaint Against
                 </label>
                 
                 <select
+                    id="complaintAgainst"
                     name="complaint_against"
                     required>
 
-                    <option value="">
+                    <option value="" selected disabled>
                         Select Complaint Against
                     </option>
          
@@ -147,16 +155,15 @@
 
                 <div class="form-group">
 
-                    <label>
-
-                        Complaint Category
-
+                    <label for="category">
+                       Complaint Category
                     </label>
 
                     <select
-
+                        id="category"
                         name="category"
                         required>
+
 
                         <option value="">
                             Select Category
@@ -206,7 +213,7 @@
 
                 <div class="form-group">
 
-                    <label>
+                    <label for="title">
 
                         Complaint Title
 
@@ -214,26 +221,28 @@
 
                     <input
 
-                        type="text"
-
-                        name="title"
-
-                        placeholder="Enter complaint title"
-
-                        required>
+                         type="text"
+                         id="title"
+                         name="title"
+                         placeholder="Enter complaint title"
+                         autocomplete="off"
+                         maxlength="100"
+                         required>
 
                 </div>
                                 <!-- Description -->
 
                 <div class="form-group">
 
-                    <label>
+                    <label for="description">
 
                         Complaint Description
 
                     </label>
 
                     <textarea
+                        id="description"
+                        
                         name="description"
                         
                         rows="6"

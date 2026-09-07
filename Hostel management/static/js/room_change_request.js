@@ -23,6 +23,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const preview = document.getElementById("student-preview-content");
     const reason = document.querySelector('textarea[name="reason"]');
 
+    if (hasElement(reason)) {
+
+        const counter = document.createElement("small");
+
+        counter.className = "char-counter";
+
+        reason.parentNode.appendChild(counter);
+
+        function updateCounter() {
+
+            counter.textContent =
+                `${reason.value.length} / 500 Characters`;
+
+        }
+
+        updateCounter();
+
+        reason.addEventListener(
+            "input",
+            updateCounter
+        );
+
+    }
+
     const studentsById = new Map();
 
     function hasElement(element) {
@@ -90,7 +114,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function showMessage(message) {
-        window.alert(message);
+
+        const oldMessage = document.querySelector(".js-error-message");
+
+        if (oldMessage) {
+            oldMessage.remove();
+        }
+
+        const error = document.createElement("div");
+
+        error.className = "flash danger js-error-message";
+
+        error.innerHTML = `
+            <i class="fa-solid fa-circle-exclamation"></i>
+            ${message}
+        `;
+
+        const card = document.querySelector(".card");
+
+        if (card) {
+
+            card.insertBefore(error, card.firstChild);
+
+            error.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            setTimeout(() => {
+
+                error.style.opacity = "0";
+
+                error.style.transform = "translateY(-10px)";
+
+                setTimeout(() => error.remove(), 400);
+
+            }, 3500);
+
+        }
+
     }
 
     async function fetchJson(url) {
@@ -454,7 +516,10 @@ document.addEventListener("DOMContentLoaded", () => {
             event.preventDefault();
             showMessage("Please enter reason.");
             reason.focus();
+            return;
         }
+
+        
     }
 
     if (hasElement(moveRadio)) {
@@ -501,10 +566,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (hasElement(form)) {
-        form.addEventListener("submit", validateForm);
+        form.addEventListener("submit", function(event){
+
+            validateForm(event);
+
+            if(event.defaultPrevented){
+
+                return;
+
+            }
+
+            const submitBtn = document.querySelector(".submit-btn");
+
+            if(submitBtn){
+
+                submitBtn.disabled = true;
+
+                submitBtn.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+            }
+
+        });
     }
 
     resetMoveRooms();
     resetExchangeRooms();
     toggleRequestType();
+});
+
+document
+.querySelectorAll(".flash")
+.forEach((flash)=>{
+
+    setTimeout(()=>{
+
+        flash.style.opacity="0";
+
+        flash.style.transform="translateY(-10px)";
+
+        setTimeout(()=>{
+
+            flash.remove();
+
+        },400);
+
+    },3500);
+
 });

@@ -50,6 +50,11 @@
 
         <form method="POST">
 
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}">
+
             <!-- ==========================
                  Current Details
             =========================== -->
@@ -129,14 +134,14 @@
 
                     <div class="input-box">
 
-                        <label>Requested Hostel</label>
+                        <label for="requested_hostel">Requested Hostel</label>
 
                         <select
                             id="requested_hostel"
                             name="requested_hostel">
 
-                            <option value="">
-
+                            <option value="" selected disabled>
+                                
                                 Select Hostel
 
                             </option>
@@ -157,7 +162,7 @@
 
                     <div class="input-box">
 
-                        <label>Requested Floor</label>
+                        <label for="requested_hostel">requested_floor</label>
 
                         <select
                             id="requested_floor"
@@ -179,7 +184,7 @@
 
                     <div class="input-box">
 
-                        <label>Requested Room</label>
+                        <label for="requested_hostel">requested_room</label>
 
                         <select
                             id="requested_room"
@@ -210,7 +215,7 @@
 
                     <div class="input-box">
 
-                        <label>Exchange Hostel</label>
+                        <label for="requested_hostel">exchange_hostel</label>
 
                         <select
                             id="exchange_hostel"
@@ -236,7 +241,7 @@
 
                     <div class="input-box">
 
-                        <label>Exchange Floor</label>
+                        <label for="requested_hostel">exchange_floor</label>
 
                         <select
                             id="exchange_floor"
@@ -256,7 +261,7 @@
 
                     <div class="input-box">
 
-                        <label>Exchange Room</label>
+                        <label for="requested_hostel">exchange_room</label>
 
                         <select
                             id="exchange_room"
@@ -272,7 +277,7 @@
 
                     <div class="input-box">
 
-                        <label>Exchange Student</label>
+                        <label for="requested_hostel">exchange_student</label>
 
                         <select
                             id="exchange_student"
@@ -320,32 +325,35 @@
 
                 <div class="input-box full-width">
 
-                    <label>
-
-                        Reason
-
-                    </label>
+                    <label for="requested_hostel">reason</label>
 
                     <textarea
+                        id="reason"
                         name="reason"
                         rows="5"
-                        placeholder="Enter reason..."
-                        required></textarea>
+                        maxlength="500"
+                        autocomplete="off"
+                        placeholder="Explain why you want to change your room..."
+                        required>
+                    </textarea>
+
+                    
 
                 </div>
 
             </div>
 
 
-                        <!-- ==========================================
-                 Buttons
+            <!-- ==========================================
+                Buttons
             =========================================== -->
 
             <div class="button-group">
 
                 <button
                     type="submit"
-                    class="submit-btn">
+                    class="submit-btn"
+                    id="submitBtn">
 
                     <i class="fa-solid fa-paper-plane"></i>
 

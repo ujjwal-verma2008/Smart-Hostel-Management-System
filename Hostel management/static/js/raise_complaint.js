@@ -22,23 +22,28 @@ document.addEventListener("DOMContentLoaded", function () {
         ".submit-btn"
     );
 
+    // Safety Check
+
+    if (!form || !title || !description || !submitBtn) {
+
+        return;
+
+    }
+
     // ==========================================
     // Character Counter
     // ==========================================
 
     const counter = document.createElement("small");
 
-    counter.style.display = "block";
-    counter.style.marginTop = "8px";
-    counter.style.color = "#64748b";
+    counter.classList.add("char-counter");
 
     description.parentNode.appendChild(counter);
 
     function updateCounter() {
 
-        counter.innerHTML =
-            description.value.length +
-            " / 500 Characters";
+        counter.textContent =
+            `${description.value.length} / 500 Characters`;
 
     }
 
@@ -55,7 +60,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
 
-        if (title.value.trim().length < 5) {
+        const titleText = title.value.trim();
+
+        const descriptionText = description.value.trim();
+
+        if (titleText.length < 5) {
+
+            e.preventDefault();
 
             alert(
                 "Complaint title must contain at least 5 characters."
@@ -63,28 +74,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
             title.focus();
 
-            e.preventDefault();
-
             return;
 
         }
 
-        if (description.value.trim().length < 15) {
+        if (descriptionText.length < 15) {
+
+            e.preventDefault();
 
             alert(
-                "Please enter a detailed complaint."
+                "Please enter a detailed complaint (minimum 15 characters)."
             );
 
             description.focus();
-
-            e.preventDefault();
 
             return;
 
         }
 
         // ======================================
-        // Loading Button
+        // Prevent Double Submit
         // ======================================
 
         submitBtn.disabled = true;
@@ -100,17 +109,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const alerts = document.querySelectorAll(".alert");
 
-    alerts.forEach(function (alert) {
+    alerts.forEach(function (alertBox) {
 
         setTimeout(function () {
 
-            alert.style.transition = "0.5s";
+            alertBox.style.opacity = "0";
 
-            alert.style.opacity = "0";
+            alertBox.style.transform = "translateY(-10px)";
 
             setTimeout(function () {
 
-                alert.remove();
+                alertBox.remove();
 
             }, 500);
 
