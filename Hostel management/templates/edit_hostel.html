@@ -22,6 +22,10 @@
 
         <form action="{{ url_for('update_hostel', hostel_id=hostel.id) }}"
               method="POST">
+            
+            <input type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}">
 
             <!-- Hostel Code -->
 

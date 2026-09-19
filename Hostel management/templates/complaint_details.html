@@ -215,9 +215,11 @@
 
                     <td>
 
-                        <form action="{{ url_for('update_complaint_status',
-                                                 id=complaint.id) }}"
+                        <form action="{{ url_for('update_complaint_status',id=complaint.id) }}"
                               method="POST">
+                                <input type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}">
 
                             <textarea
                                 name="warden_remark"

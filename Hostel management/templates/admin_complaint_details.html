@@ -261,6 +261,10 @@
                                                  id=complaint.id) }}"
                               method="POST">
 
+                              <input type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}">
+
                             <textarea
                                 name="admin_remark"
                                 rows="5"

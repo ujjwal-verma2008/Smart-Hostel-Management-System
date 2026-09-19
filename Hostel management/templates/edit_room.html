@@ -70,6 +70,9 @@
         {% endwith %}
 
         <form method="POST">
+            <input type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}">
 
             <div class="form-grid">
 
@@ -125,7 +128,7 @@
                     </select>
 
                 </div>
-                                <div class="input-group">
+                <div class="input-group">
 
                     <label>Hostel Name</label>
 

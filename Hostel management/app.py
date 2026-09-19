@@ -46,8 +46,10 @@ WARDEN_UPLOAD_FOLDER = os.path.join(
     "wardens"
 )
 
+os.makedirs(STUDENT_UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(WARDEN_UPLOAD_FOLDER, exist_ok=True)
 
+app.config["STUDENT_UPLOAD_FOLDER"] = STUDENT_UPLOAD_FOLDER
 app.config["WARDEN_UPLOAD_FOLDER"] = WARDEN_UPLOAD_FOLDER
 
 
@@ -1974,11 +1976,7 @@ def assign_room():
 
             room.status = "Available"
 
-        """print("Room Hostel Type :", room.hostel_type)
-        print("Room Hostel Name :", room.hostel_name)
-
-        print("Student Hostel Type :", student.hostel_type)
-        print("Student Hostel Name :", student.hostel_name)"""
+        
 
         db.session.commit()
 
@@ -2079,8 +2077,7 @@ def get_assign_rooms(gender):
         query = query.filter(
             Room.hostel_type == "girls"
         )
-
-    # both -> no filter
+        
 
     rooms = query.order_by(
         Room.hostel_name.asc(),
@@ -2094,8 +2091,13 @@ def get_assign_rooms(gender):
             "room_no": room.room_no,
             "hostel_name": room.hostel_name,
             "floor": room.floor,
+
+            # NEW
+            "capacity": room.capacity,
+            "occupied": room.occupied,
             "available": room.available
         }
+
         for room in rooms
     ])
 
@@ -2566,23 +2568,8 @@ def check_rooms():
 
     return jsonify(data)
 
-"""@app.route("/get_floors/<hostel_name>")
-def get_floors(hostel_name):
 
-    rooms = Room.query.filter_by(
-        hostel_name=hostel_name
-    ).order_by(
-        Room.floor.asc()
-    ).all()
 
-    floors = []
-
-    for room in rooms:
-
-        if room.floor not in floors:
-            floors.append(room.floor)
-
-    return jsonify(floors)"""
 
 @app.route("/get_floors/<hostel_name>")
 def get_floors(hostel_name):
@@ -2608,19 +2595,7 @@ def get_floors(hostel_name):
 
     return jsonify(floors)
 
-"""@app.route("/debug_rooms")
-def debug_rooms():
 
-    rooms = Room.query.all()
-
-    for room in rooms:
-        print(
-            room.room_no,
-            room.hostel_name,
-            room.floor
-        )
-
-    return "Done"""
 
 @app.route("/get_available_rooms/<hostel_name>/<floor>")
 def get_available_rooms(hostel_name, floor):
@@ -2726,9 +2701,7 @@ def my_room_requests():
     )
 
 
-"""@app.route("/complaints")
-def complaints():
-    return "<h1>Complaints Page</h1>"""
+
 
 # ==========================================
 # View All Hostels
@@ -2738,7 +2711,7 @@ def complaints():
 def view_hostels():
 
     if "admin_id" not in session:
-        return redirect(url_for("admin_login"))
+        return redirect(url_for("login"))
 
     search = request.args.get("search", "").strip()
 
@@ -3375,7 +3348,7 @@ def view_all_complaints():
         )
 
         return redirect(
-            url_for("admin_login")
+            url_for("login")
         )
 
     # ------------------------------------
@@ -3435,7 +3408,7 @@ def admin_complaint_details(id):
         )
 
         return redirect(
-            url_for("admin_login")
+            url_for("login")
         )
 
     # ------------------------------------
@@ -3481,7 +3454,7 @@ def update_admin_complaint(id):
         )
 
         return redirect(
-            url_for("admin_login")
+            url_for("login")
         )
 
     # ------------------------------------
@@ -3543,19 +3516,7 @@ def update_admin_complaint(id):
     )
 
 
-"""@app.route("/check_photo")
-def check_photo():
 
-    students = Student.query.all()
-
-    for s in students:
-        print(
-            "ID:", s.id,
-            "Name:", s.name,
-            "Photo:", s.photo
-        )
-
-    return "Check Terminal"""
 
 
 
