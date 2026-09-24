@@ -2314,30 +2314,27 @@ def view_room_change_requests():
 @app.route("/get_hostels/<hostel_type>")
 def get_hostels(hostel_type):
 
-    hostels = Hostel.query.filter(
-        func.lower(Hostel.hostel_type) == hostel_type.lower(),
-        Hostel.status == "Active"
+    hostels = Hostel.query.filter_by(
+        hostel_type=hostel_type.lower(),
+        status="Active"
     ).order_by(
         Hostel.hostel_name.asc()
     ).all()
 
-    data = []
-
-    for hostel in hostels:
-
-        data.append({
+    return jsonify([
+        {
 
             "id": hostel.id,
 
             "hostel_name": hostel.hostel_name,
 
             "hostel_type": hostel.hostel_type,
-
+            
             "total_floors": hostel.total_floors
 
-        })
-
-    return jsonify(data)
+        }
+        for hostel in hostels
+    ])
 
 @app.route("/add_hostel", methods=["GET", "POST"])
 def add_hostel():

@@ -1,24 +1,58 @@
 // ===============================
-// Hostel Lists
+// Load Hostels From Database
 // ===============================
 
-const boysHostels = [
+async function loadHostels() {
 
-    "Hydrangea",
-    "Topaz",
-    "Sapphire",
-    "Sunstone"
+    const currentHostel = hostelName.value;
 
-];
+    hostelName.innerHTML = "";
 
-const girlsHostels = [
+    const hostelTypeValue =
+        hostelType.value.toLowerCase();
 
-    "Larimar",
-    "Jasmine",
-    "Camellia",
-    "Magnolia"
+    try {
 
-];
+        const response = await fetch(
+            `/get_hostels/${hostelTypeValue}`
+        );
+
+        const hostels = await response.json();
+
+        hostels.forEach(function(hostel){
+
+            const option =
+                document.createElement("option");
+
+            option.value = hostel.hostel_name;
+
+            option.textContent =
+                hostel.hostel_name;
+
+            if (
+                hostel.hostel_name === currentHostel
+            ) {
+
+                option.selected = true;
+
+            }
+
+            hostelName.appendChild(option);
+
+        });
+
+    }
+
+    catch(error){
+
+        console.error(
+            "Unable to load hostels.",
+            error
+        );
+
+    }
+
+}
 
 // ===============================
 // Elements
@@ -31,49 +65,7 @@ const capacity = document.getElementById("capacity");
 const occupied = document.getElementById("occupied");
 const available = document.getElementById("available");
 
-// ===============================
-// Update Hostel Names
-// ===============================
 
-function loadHostels() {
-
-    const currentHostel = hostelName.value;
-
-    hostelName.innerHTML = "";
-
-    let list = [];
-
-    if (hostelType.value === "Boys") {
-
-        list = boysHostels;
-
-    }
-
-    else {
-
-        list = girlsHostels;
-
-    }
-
-    list.forEach(function(hostel){
-
-        const option = document.createElement("option");
-
-        option.value = hostel;
-
-        option.textContent = hostel;
-
-        if(hostel === currentHostel){
-
-            option.selected = true;
-
-        }
-
-        hostelName.appendChild(option);
-
-    });
-
-}
 
 loadHostels();
 
